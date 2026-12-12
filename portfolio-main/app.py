@@ -132,6 +132,12 @@ async def send_ntfy(request: Request, payload: MessagePayload):
 
 app.mount("/css", StaticFiles(directory=BASE_DIR / "css"), name="css")
 app.mount("/js", StaticFiles(directory=BASE_DIR / "js"), name="js")
+app.mount("/assets", StaticFiles(directory=BASE_DIR / "assets"), name="assets")
+
+
+@app.get("/favicon.ico")
+def serve_favicon():
+    return FileResponse(BASE_DIR / "assets" / "favicon.svg", media_type="image/svg+xml")
 
 
 @app.get("/")
