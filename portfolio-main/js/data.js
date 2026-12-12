@@ -5,79 +5,79 @@ window.PortfolioData = {
     {
       index: 0,
       id: 'arrival',
-      mile: 'Mile 00',
-      title: 'The Horizon Gate',
-      shortName: 'Gate',
-      subtitle: 'Departure Point',
-      badge: 'Arrival',
+      mile: 'Stop 00',
+      title: 'Itahari Basecamp',
+      shortName: 'Basecamp',
+      subtitle: 'Starting Line',
+      badge: 'Intro',
       sealColor: 'gold',
-      summary: 'Class 11 PCM student developer from Itahari, Nepal — building real-time web systems & backend APIs.'
+      summary: 'Computer Science student, chess enthusiast, and web & bot developer from Itahari.'
     },
     {
       index: 1,
       id: 'workshop',
-      mile: 'Mile 01',
-      title: 'The Paper Workshop',
-      shortName: 'Craft',
-      subtitle: 'Toolkit & Dossier',
+      mile: 'Stop 01',
+      title: 'The Dev Rig',
+      shortName: 'Dev Rig',
+      subtitle: 'Tools & Stack',
       badge: 'Stack',
       sealColor: 'kraft',
-      summary: 'Python ecosystem, FastAPI & WebSocket backends, and interactive browser interfaces.'
+      summary: 'Python services, real-time WebSocket rooms, and responsive browser UIs.'
     },
     {
       index: 2,
       id: 'rapidaid',
-      mile: 'Mile 02',
-      title: 'RapidAid Dispatch',
+      mile: 'Stop 02',
+      title: 'RapidAid Hub',
       shortName: 'RapidAid',
-      subtitle: 'SOS Hackathon',
-      badge: 'RapidAid',
+      subtitle: 'Emergency Dispatch',
+      badge: 'Hackathon',
       sealColor: 'sage',
-      summary: 'Real-time emergency coordination with FastAPI, WebSockets, and live Leaflet mapping.'
+      summary: 'Live emergency coordination with real-time coordinate tracking and interactive maps.'
     },
     {
       index: 3,
       id: 'imposter',
-      mile: 'Mile 03',
-      title: 'Multiplayer Pavilion',
-      shortName: 'Arena',
-      subtitle: 'Room Sync',
-      badge: 'Imposter',
+      mile: 'Stop 03',
+      title: 'Game Lobby',
+      shortName: 'Lobby',
+      subtitle: 'Multiplayer Sync',
+      badge: 'Game',
       sealColor: 'clay',
-      summary: 'Guess the Imposter: synchronized party rooms, role assignment, and 1,000+ word engine over WebSockets.'
+      summary: 'Guess the Imposter: synchronized party rooms, hidden roles, and 1,000+ word decks.'
     },
     {
       index: 4,
       id: 'milestones',
-      mile: 'Mile 04',
-      title: 'Builder Observatory',
-      shortName: 'Journey',
+      mile: 'Stop 04',
+      title: 'Checkpoint Log',
+      shortName: 'Checkpoints',
       subtitle: 'Milestones',
-      badge: 'KTC',
+      badge: 'Timeline',
       sealColor: 'slate',
-      summary: 'Koshi Tech Circle collaboration, hackathon shipping, and Class 11 PCM foundations.'
+      summary: 'Hackathon builds, multiplayer engines, Python utilities, and academic foundations.'
     },
     {
       index: 5,
       id: 'archive',
-      mile: 'Mile 05',
-      title: 'The Guild Ledger',
-      shortName: 'Archive',
-      subtitle: 'Complete Ledger',
-      badge: 'Projects',
+      mile: 'Stop 05',
+      title: 'Code Vault',
+      shortName: 'Vault',
+      subtitle: 'All Projects',
+      badge: 'Builds',
       sealColor: 'gold',
-      summary: 'All shipped builds: RapidAid, Guess the Imposter, Signal Reader, and CallAnuu.'
+      summary: 'Full collection of shipped repositories: RapidAid, Guess the Imposter, Signal Reader, and CallAnuu.'
     },
     {
       index: 6,
       id: 'transmission',
-      mile: 'Mile 06',
-      title: 'Telegraph & Beacon',
-      shortName: 'Beacon',
-      subtitle: 'The Terminus',
-      badge: 'Dispatch',
+      mile: 'Stop 06',
+      title: 'Signal Post',
+      shortName: 'Contact',
+      subtitle: 'Reach Out',
+      badge: 'Ping',
       sealColor: 'kraft',
-      summary: 'Live CallAnuu message dispatch via ntfy.sh, interactive developer terminal, and GitHub links.'
+      summary: 'Send a live ping via CallAnuu, email anuumeshh@gmail.com, or browse GitHub.'
     }
   ],
 
