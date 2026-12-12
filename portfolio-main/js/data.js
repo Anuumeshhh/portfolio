@@ -1,179 +1,227 @@
-// Portfolio structured data — projects, Python frameworks, tech stack, and terminal output
+// Portfolio structured data — waypoints, projects, skills, milestones, and terminal output
 
 window.PortfolioData = {
-  ORBIT_NODES: [
-  { name: 'Python',     ring: 'outer', icon: 'python' },
-  { name: 'FastAPI',    ring: 'outer', icon: 'fastapi' },
-  { name: 'JavaScript', ring: 'outer', icon: 'javascript' },
-  { name: 'PHP',        ring: 'outer', icon: 'php' },
-  { name: 'Django',     ring: 'outer', icon: 'django' },
-  { name: 'TensorFlow', ring: 'outer', icon: 'tensorflow' },
-  { name: 'Flask',      ring: 'inner', icon: 'flask' },
-  { name: 'HTML5',      ring: 'inner', icon: 'html5' },
-  { name: 'CSS3',       ring: 'inner', icon: 'css3' },
-  { name: 'Git',        ring: 'inner', icon: 'git' },
-  ],
-
-  ABOUT_LOGOS: [
-  { name: 'Python',     icon: 'python' },
-  { name: 'FastAPI',    icon: 'fastapi' },
-  { name: 'Flask',      icon: 'flask' },
-  { name: 'Django',     icon: 'django' },
-  { name: 'Pydantic',   icon: 'pydantic' },
-  { name: 'SQLAlchemy', icon: 'sqlalchemy' },
-  { name: 'TensorFlow', icon: 'tensorflow' },
-  { name: 'JavaScript', icon: 'javascript' },
-  { name: 'PHP',        icon: 'php' },
-  { name: 'Node.js',    icon: 'nodejs' },
-  { name: 'HTML5',      icon: 'html5' },
-  { name: 'CSS3',       icon: 'css3' },
+  WAYPOINTS: [
+    {
+      index: 0,
+      id: 'arrival',
+      mile: 'Mile 00',
+      title: 'The Horizon Gate',
+      shortName: 'Gate',
+      subtitle: 'Departure Point',
+      badge: 'Arrival',
+      sealColor: 'gold',
+      summary: 'Class 11 PCM student developer from Itahari, Nepal — building real-time web systems & backend APIs.'
+    },
+    {
+      index: 1,
+      id: 'workshop',
+      mile: 'Mile 01',
+      title: 'The Paper Workshop',
+      shortName: 'Craft',
+      subtitle: 'Toolkit & Dossier',
+      badge: 'Stack',
+      sealColor: 'kraft',
+      summary: 'Python ecosystem, FastAPI & WebSocket backends, and interactive browser interfaces.'
+    },
+    {
+      index: 2,
+      id: 'rapidaid',
+      mile: 'Mile 02',
+      title: 'RapidAid Dispatch',
+      shortName: 'RapidAid',
+      subtitle: 'SOS Hackathon',
+      badge: 'RapidAid',
+      sealColor: 'sage',
+      summary: 'Real-time emergency coordination with FastAPI, WebSockets, and live Leaflet mapping.'
+    },
+    {
+      index: 3,
+      id: 'imposter',
+      mile: 'Mile 03',
+      title: 'Multiplayer Pavilion',
+      shortName: 'Arena',
+      subtitle: 'Room Sync',
+      badge: 'Imposter',
+      sealColor: 'clay',
+      summary: 'Guess the Imposter: synchronized party rooms, role assignment, and 1,000+ word engine over WebSockets.'
+    },
+    {
+      index: 4,
+      id: 'milestones',
+      mile: 'Mile 04',
+      title: 'Builder Observatory',
+      shortName: 'Journey',
+      subtitle: 'Milestones',
+      badge: 'KTC',
+      sealColor: 'slate',
+      summary: 'Koshi Tech Circle collaboration, hackathon shipping, and Class 11 PCM foundations.'
+    },
+    {
+      index: 5,
+      id: 'archive',
+      mile: 'Mile 05',
+      title: 'The Guild Ledger',
+      shortName: 'Archive',
+      subtitle: 'Complete Ledger',
+      badge: 'Projects',
+      sealColor: 'gold',
+      summary: 'All shipped builds: RapidAid, Guess the Imposter, Signal Reader, and CallAnuu.'
+    },
+    {
+      index: 6,
+      id: 'transmission',
+      mile: 'Mile 06',
+      title: 'Telegraph & Beacon',
+      shortName: 'Beacon',
+      subtitle: 'The Terminus',
+      badge: 'Dispatch',
+      sealColor: 'kraft',
+      summary: 'Live CallAnuu message dispatch via ntfy.sh, interactive developer terminal, and GitHub links.'
+    }
   ],
 
   PROJECTS: [
-  {
-    id: 'rapidaid',
-    title: 'RapidAid',
-    badge: 'SOS Hackathon',
-    category: 'realtime',
-    categoryLabel: 'Realtime & Backend',
-    summary: 'Real-time emergency dispatch application built with FastAPI, WebSockets, and Leaflet mapping for live coordinate tracking and incident updates.',
-    highlights: [
-      'Built FastAPI REST endpoints and WebSocket channels to stream live dispatch status.',
-      'Integrated Leaflet interactive maps to plot live field coordinates in real time.',
-      'Configured CORS middleware and responsive JavaScript UI for multi-client sync.',
-    ],
-    tags: ['FastAPI', 'WebSockets', 'Leaflet', 'Python', 'JavaScript'],
-    github: 'https://github.com/Anuumeshhh/rapidaid',
-  },
-  {
-    id: 'imposter-game',
-    title: 'Guess the Imposter',
-    badge: 'Multiplayer Engine',
-    category: 'realtime',
-    categoryLabel: 'Realtime & Full-Stack',
-    summary: 'Real-time multiplayer party game with synchronized game rooms, role assignment, and turn-based word mechanics over WebSockets.',
-    highlights: [
-      'Architected room lobbies, role assignment, and turn phases over WebSocket channels.',
-      'Built a 1,000+ word dataset supporting single- and double-imposter game modes.',
-      'Paired a Python backend state loop with an interactive JavaScript client UI.',
-    ],
-    tags: ['Python', 'FastAPI', 'WebSockets', 'JavaScript'],
-    github: 'https://github.com/Anuumeshhh/imposter-game',
-  },
-  {
-    id: 'signal-reader',
-    title: 'Signal Reader',
-    badge: 'Python Utility',
-    category: 'backend',
-    categoryLabel: 'Backend & Data',
-    summary: 'Python-based signal reading and parsing utility focused on clean data ingestion, structured processing, and reliable backend logic.',
-    highlights: [
-      'Built modular Python pipelines for reading and normalizing incoming signal data.',
-      'Designed clean functions for parsing and validating structured payloads.',
-      'Structured repository for easy integration into larger Python services.',
-    ],
-    tags: ['Python', 'Data Parsing', 'Backend'],
-    github: 'https://github.com/Anuumeshhh/signal-reader',
-  },
-  {
-    id: 'callanuu',
-    title: 'CallAnuu',
-    badge: 'Web App',
-    category: 'fullstack',
-    categoryLabel: 'Interactive UI',
-    summary: 'Interactive web interface built with clean HTML, CSS, and JavaScript focused on responsive layout and smooth browser interactions.',
-    highlights: [
-      'Crafted responsive, mobile-friendly UI components with modern CSS.',
-      'Implemented interactive DOM controls and clean client-side state handling.',
-      'Optimized asset loading for fast browser rendering.',
-    ],
-    tags: ['HTML5', 'CSS3', 'JavaScript', 'Interactive UI'],
-    github: 'https://github.com/Anuumeshhh/CallAnuu',
-  },
+    {
+      id: 'rapidaid',
+      code: '001 // Active',
+      title: 'RapidAid',
+      badge: 'FastAPI · WebSockets',
+      badgeVariant: 'sage',
+      category: 'realtime',
+      categoryLabel: 'Realtime & Backend',
+      summary: 'Real-time emergency dispatch application built with FastAPI, WebSockets, and Leaflet mapping for live coordinate tracking and incident updates.',
+      highlights: [
+        'Built FastAPI REST endpoints and WebSocket channels to stream live dispatch status.',
+        'Integrated Leaflet interactive maps to plot live field coordinates in real time.',
+        'Configured CORS middleware and responsive JavaScript UI for multi-client sync.'
+      ],
+      tags: ['FastAPI', 'WebSockets', 'Leaflet', 'Python', 'JavaScript'],
+      github: 'https://github.com/Anuumeshhh/rapidaid'
+    },
+    {
+      id: 'imposter-game',
+      code: '002 // Active',
+      title: 'Guess the Imposter',
+      badge: 'Python · WebSockets',
+      badgeVariant: 'clay',
+      category: 'realtime',
+      categoryLabel: 'Multiplayer Engine',
+      summary: 'Real-time multiplayer party game with synchronized game rooms, role assignment, and turn-based word mechanics over WebSockets.',
+      highlights: [
+        'Architected room lobbies, role assignment, and turn phases over WebSocket channels.',
+        'Built a 1,000+ word dataset supporting single- and double-imposter game modes.',
+        'Paired a Python backend state loop with an interactive JavaScript client UI.'
+      ],
+      tags: ['Python', 'FastAPI', 'WebSockets', 'JavaScript'],
+      github: 'https://github.com/Anuumeshhh/imposter-game'
+    },
+    {
+      id: 'signal-reader',
+      code: '003 // Utility',
+      title: 'Signal Reader',
+      badge: 'Python · Parsing',
+      badgeVariant: 'slate',
+      category: 'backend',
+      categoryLabel: 'Backend & Data',
+      summary: 'Python-based signal reading and parsing utility focused on clean data ingestion, structured processing, and reliable backend logic.',
+      highlights: [
+        'Built modular Python pipelines for reading and normalizing incoming signal data.',
+        'Designed clean functions for parsing and validating structured payloads.',
+        'Structured repository for easy integration into larger Python services.'
+      ],
+      tags: ['Python', 'Data Parsing', 'Backend'],
+      github: 'https://github.com/Anuumeshhh/signal-reader'
+    },
+    {
+      id: 'callanuu',
+      code: '004 // Web App',
+      title: 'CallAnuu',
+      badge: 'HTML · CSS · JS',
+      badgeVariant: 'kraft',
+      category: 'fullstack',
+      categoryLabel: 'Interactive UI',
+      summary: 'Interactive web interface built with clean HTML, CSS, and JavaScript focused on responsive layout, ntfy.sh dispatch, and smooth browser interactions.',
+      highlights: [
+        'Crafted responsive, mobile-friendly UI components with modern CSS.',
+        'Connected FastAPI /send relay to ntfy.sh with SlowAPI rate limiting.',
+        'Optimized asset loading for fast browser rendering.'
+      ],
+      tags: ['HTML5', 'CSS3', 'JavaScript', 'FastAPI'],
+      github: 'https://github.com/Anuumeshhh/CallAnuu'
+    }
   ],
 
-  SKILLS_DATA: [
-  {
-    title: 'Python Ecosystem & Frameworks',
-    category: 'backend',
-    items: [
-      { name: 'Python',              icon: 'python',     pct: 90 },
-      { name: 'FastAPI',             icon: 'fastapi',    pct: 88 },
-      { name: 'Flask',               icon: 'flask',      pct: 82 },
-      { name: 'Pydantic',            icon: 'pydantic',   pct: 84 },
-      { name: 'Django',              icon: 'django',     pct: 75 },
-      { name: 'SQLAlchemy / ORM',    icon: 'sqlalchemy', pct: 76 },
-      { name: 'TensorFlow',          icon: 'tensorflow', pct: 72 },
-    ],
-  },
-  {
-    title: 'Backend Services & Cross-Origin',
-    category: 'backend',
-    items: [
-      { name: 'WebSockets',          icon: 'websocket',  pct: 86 },
-      { name: 'REST APIs & CORS',    icon: 'fastapi',    pct: 86 },
-      { name: 'Node.js & Express',   icon: 'nodejs',     pct: 78 },
-      { name: 'PHP',                 icon: 'php',        pct: 75 },
-      { name: 'MySQL / SQLite',      icon: 'mysql',      pct: 76 },
-      { name: 'JSON Data Pipelines', icon: 'python',     pct: 85 },
-    ],
-  },
-  {
-    title: 'Interactive UI & Frontend',
-    category: 'frontend',
-    items: [
-      { name: 'HTML5',                icon: 'html5',      pct: 92 },
-      { name: 'CSS3',                 icon: 'css3',       pct: 88 },
-      { name: 'JavaScript (ES6+)',    icon: 'javascript', pct: 86 },
-      { name: 'Interactive UI / DOM', icon: 'javascript', pct: 86 },
-      { name: 'Tailwind CSS',         icon: 'tailwind',   pct: 84 },
-      { name: 'Leaflet Maps',         icon: 'leaflet',    pct: 80 },
-      { name: 'Fetch API & Async',    icon: 'javascript', pct: 84 },
-    ],
-  },
-  {
-    title: 'Cloud, Security & Tooling',
-    category: 'cloud',
-    items: [
-      { name: 'Git & GitHub',         icon: 'git',        pct: 88 },
-      { name: 'Vercel',               icon: 'vercel',     pct: 85 },
-      { name: 'Render',               icon: 'render',     pct: 84 },
-      { name: 'CORS & Env Config',    icon: 'python',     pct: 84 },
-      { name: 'Uvicorn / ASGI',       icon: 'fastapi',    pct: 83 },
-    ],
-  },
-  ],
-
-  TYPING_ROLES: [
-  'Full-Stack Web & Realtime Builder',
-  'Python, FastAPI & Flask Developer',
-  'Backend API & CORS Architect',
-  'PHP & Node.js Developer',
-  'TensorFlow & Data Builder',
-  'Member @ Koshi Tech Circle',
+  MILESTONES: [
+    {
+      id: 'ktc',
+      name: 'Koshi Tech Circle',
+      place: 'Koshi Province, Nepal',
+      badge: 'Community',
+      impact: 'Collaborating on web builds & code reviews',
+      detail: 'Active member of Koshi Tech Circle — collaborating on web projects, sharing backend architecture knowledge, participating in code reviews, and shipping group builds.'
+    },
+    {
+      id: 'rapidaid',
+      name: 'RapidAid Prototype',
+      place: 'SOS Hackathon',
+      badge: 'Hackathon Build',
+      impact: 'Live coordinates + WebSocket dispatch',
+      detail: 'Built a real-time emergency coordination app using FastAPI, WebSockets, and Leaflet interactive maps to stream live field coordinates and incident updates.'
+    },
+    {
+      id: 'imposter',
+      name: 'Guess the Imposter',
+      place: 'Python + JS',
+      badge: 'Multiplayer',
+      impact: '1,000+ word room-sync engine',
+      detail: 'Architected synchronized game rooms, role assignment, and turn loops over WebSockets backed by a 1,000+ word dataset with single- and double-imposter modes.'
+    },
+    {
+      id: 'signal',
+      name: 'Signal Reader',
+      place: 'Python Tooling',
+      badge: 'Data Utility',
+      impact: 'Structured signal ingestion pipeline',
+      detail: 'Built a Python-based signal reading and parsing utility focused on clean data ingestion, structured processing, and reliable backend logic.'
+    },
+    {
+      id: 'callanuu',
+      name: 'CallAnuu Portal',
+      place: 'Full-Stack Relay',
+      badge: 'Web Application',
+      impact: 'Real-time ntfy.sh message delivery',
+      detail: 'Designed and shipped an interactive dispatch portal backed by FastAPI, Pydantic validation, and rate-limited ntfy.sh delivery.'
+    },
+    {
+      id: 'academics',
+      name: 'Class 11 PCM',
+      place: 'Itahari, Nepal',
+      badge: 'Academics',
+      impact: 'Physics, Chemistry & Mathematics',
+      detail: 'Building a strong analytical foundation in mathematics and physics while shipping full-stack software projects and contributing to the local developer community.'
+    }
   ],
 
   TERMINAL_COMMANDS: {
-  whoami: `<span class="t-prompt">$</span> whoami
+    whoami: `<span class="t-prompt">$</span> whoami
 Anumesh Adhikari (Class 11 PCM)
-Location: Itahari, Koshi Province, Nepal
+Location: Itahari, Koshi Province, Nepal (इटहरी, नेपाल)
 Community: Member @ Koshi Tech Circle
 
 <span class="t-prompt">$</span> status --availability
 Ready for backend &amp; full-stack builds <span class="t-ok">[OK]</span>`,
-  stack: `<span class="t-prompt">$</span> cat stack.json
+    stack: `<span class="t-prompt">$</span> cat stack.json
 {
-  "python":   ["FastAPI (88%)", "Flask (82%)", "Pydantic (84%)",
-               "Django (75%)", "SQLAlchemy (76%)", "TensorFlow (72%)"],
-  "backend":  ["WebSockets (86%)", "REST &amp; CORS (86%)", "Node.js (78%)", "PHP (75%)"],
-  "frontend": ["HTML5 (92%)", "CSS3 (88%)", "JavaScript (86%)",
-               "Interactive UI (86%)", "Tailwind CSS (84%)", "Leaflet (80%)"],
-  "cloud":    ["Git/GitHub (88%)", "Vercel (85%)", "Render (84%)"]
+  "python":   ["FastAPI (88%)", "Flask (82%)", "Pydantic (84%)", "Django (75%)", "TensorFlow (72%)"],
+  "backend":  ["WebSockets (86%)", "REST &amp; CORS (86%)", "Node.js (78%)", "PHP (75%)", "MySQL (76%)"],
+  "frontend": ["HTML5 (92%)", "CSS3 (88%)", "JavaScript (86%)", "Tailwind CSS (84%)", "Leaflet (80%)"],
+  "cloud":    ["Git/GitHub (88%)", "Vercel (85%)", "Render (84%)", "Uvicorn/ASGI (83%)"]
 }`,
-  repos: `<span class="t-prompt">$</span> gh repo list Anuumeshhh --limit 4
+    repos: `<span class="t-prompt">$</span> gh repo list Anuumeshhh --limit 4
 rapidaid        JavaScript/FastAPI   Realtime emergency dispatch
 imposter-game   Python/WebSockets    1,000+ word multiplayer game
 signal-reader   Python               Signal ingestion &amp; parser
-CallAnuu        HTML/CSS/JS          Interactive web interface`
+CallAnuu        HTML/CSS/JS          Interactive dispatch portal`
   }
 };

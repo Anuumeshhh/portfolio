@@ -1,518 +1,673 @@
 /* ==========================================================================
-   Anumesh Adhikari — Interactive Portfolio UI Engine
+   Anumesh Adhikari — Papercraft Journey Interactive Engine
    ========================================================================== */
 
 (() => {
-  const ICONS = window.PortfolioIcons || {};
-  const {
-    ORBIT_NODES = [],
-    ABOUT_LOGOS = [],
-    PROJECTS = [],
-    SKILLS_DATA = [],
-    TYPING_ROLES = [],
-    TERMINAL_COMMANDS = {},
-  } = window.PortfolioData || {};
+  const DATA = window.PortfolioData || {};
+  const WAYPOINTS = DATA.WAYPOINTS || [];
+  const PROJECTS = DATA.PROJECTS || [];
+  const MILESTONES = DATA.MILESTONES || [];
+  const TERMINAL_COMMANDS = DATA.TERMINAL_COMMANDS || {};
 
-  const $ = (sel) => document.querySelector(sel);
-  const $$ = (sel) => document.querySelectorAll(sel);
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
-  // ── Web Audio API UI Sound Synthesizer ───────────────────────────────────
-  const SoundFX = (() => {
+  // ── Paper Sound Synthesizer (Web Audio API) ─────────────────────────────
+  const PaperSound = (() => {
     let ctx = null;
-    let enabled = localStorage.getItem('ui-sound') !== 'off';
+    let muted = localStorage.getItem('anumesh_paper_sound') !== 'unmuted';
 
     function getCtx() {
       if (!ctx) {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (AudioCtx) ctx = new AudioCtx();
       }
-      if (ctx && ctx.state === 'suspended') ctx.resume();
+      if (ctx && ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
       return ctx;
     }
 
-    function tone(freq, duration, type = 'sine', gainVal = 0.045, slideTo = null) {
-      if (!enabled) return;
+    function playPaperRustle(vol = 0.12) {
+      if (muted) return;
       const ac = getCtx();
       if (!ac) return;
-      const now = ac.currentTime;
-      const osc = ac.createOscillator();
-      const gain = ac.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, now);
-      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
-      gain.gain.setValueAtTime(gainVal, now);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-      osc.connect(gain);
-      gain.connect(ac.destination);
-      osc.start(now);
-      osc.stop(now + duration);
+      try {
+        const len = Math.floor(ac.sampleRate * 0.18);
+        const buffer = ac.createBuffer(1, len, ac.sampleRate);
+        const channel = buffer.getChannelData(0);
+        let last = 0;
+        for (let i = 0; i < len; i++) {
+          const white = Math.random() * 2 - 1;
+          last = (last + 0.02 * white) / 1.02;
+          channel[i] = last * 3.5;
+        }
+        const src = ac.createBufferSource();
+        src.buffer = buffer;
+        const filter = ac.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1400, ac.currentTime);
+        filter.Q.setValueAtTime(1.8, ac.currentTime);
+        const gain = ac.createGain();
+        const now = ac.currentTime;
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(ac.destination);
+        src.start(now);
+        src.stop(now + 0.18);
+      } catch {
+        // Ignore audio errors on restricted environments
+      }
+    }
+
+    function playStampPop(vol = 0.18) {
+      if (muted) return;
+      const ac = getCtx();
+      if (!ac) return;
+      try {
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(160, now);
+        osc.frequency.exponentialRampToValueAtTime(45, now + 0.09);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + 0.09);
+      } catch {
+        // Ignore audio errors
+      }
+    }
+
+    function playBicycleBell(vol = 0.12) {
+      if (muted) return;
+      const ac = getCtx();
+      if (!ac) return;
+      try {
+        const now = ac.currentTime;
+        [2200, 2600].forEach((freq, idx) => {
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          const start = now + idx * 0.08;
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.linearRampToValueAtTime(vol, start + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.35);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(start);
+          osc.stop(start + 0.35);
+        });
+      } catch {
+        // Ignore audio errors
+      }
     }
 
     return {
-      isEnabled: () => enabled,
+      isMuted: () => muted,
       toggle() {
-        enabled = !enabled;
-        localStorage.setItem('ui-sound', enabled ? 'on' : 'off');
-        if (enabled) this.playSuccess();
-        return enabled;
+        muted = !muted;
+        localStorage.setItem('anumesh_paper_sound', muted ? 'muted' : 'unmuted');
+        if (!muted) playBicycleBell(0.12);
+        return muted;
       },
-      playClick() { tone(520, 0.045, 'triangle', 0.04, 340); },
-      playPop() { tone(440, 0.065, 'sine', 0.045, 680); },
-      playSuccess() {
-        tone(587.33, 0.08, 'sine', 0.04);
-        setTimeout(() => tone(880, 0.11, 'sine', 0.045), 65);
-      },
+      rustle: playPaperRustle,
+      stamp: playStampPop,
+      bell: playBicycleBell
     };
   })();
 
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function jumpToSection(id) {
+    const target = document.getElementById(id);
+    if (!target) return;
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // ── Sound Toggle ────────────────────────────────────────────────────────
   function initSoundToggle() {
     const btn = $('#sound-toggle');
-    const onIcon = $('#sound-icon-on');
     const offIcon = $('#sound-icon-off');
+    const onIcon = $('#sound-icon-on');
+    const label = $('#sound-label');
     if (!btn) return;
 
-    function syncIcons() {
-      const on = SoundFX.isEnabled();
-      onIcon.classList.toggle('hidden', !on);
-      offIcon.classList.toggle('hidden', on);
+    function syncUI() {
+      const muted = PaperSound.isMuted();
+      btn.classList.toggle('is-sound-muted', muted);
+      btn.classList.toggle('is-sound-on', !muted);
+      btn.setAttribute('aria-label', muted ? 'Unmute paper sounds' : 'Mute paper sounds');
+      btn.title = muted ? 'Unmute paper sounds' : 'Mute paper sounds';
+      if (offIcon) offIcon.classList.toggle('hidden', !muted);
+      if (onIcon) onIcon.classList.toggle('hidden', muted);
+      if (label) label.textContent = muted ? 'Muted' : 'Sound On';
     }
-    syncIcons();
 
+    syncUI();
     btn.addEventListener('click', () => {
-      SoundFX.toggle();
-      syncIcons();
+      PaperSound.toggle();
+      syncUI();
     });
   }
 
-  function initTheme() {
-    const html = document.documentElement;
-    const toggle = $('#theme-toggle');
-    const sunIcon = $('#theme-icon-sun');
-    const moonIcon = $('#theme-icon-moon');
-    if (!toggle) return;
-
-    if (localStorage.getItem('theme') === 'light') {
-      html.classList.remove('dark');
-    } else {
-      html.classList.add('dark');
-    }
-
-    function updateIcons() {
-      const isDark = html.classList.contains('dark');
-      sunIcon.classList.toggle('hidden', isDark);
-      moonIcon.classList.toggle('hidden', !isDark);
-    }
-    updateIcons();
-
-    toggle.addEventListener('click', () => {
-      html.classList.toggle('dark');
-      localStorage.setItem('theme', html.classList.contains('dark') ? 'dark' : 'light');
-      updateIcons();
-      SoundFX.playPop();
-    });
-  }
-
-  function initCursorGlow() {
-    const glow = $('#cursor-glow');
-    if (!glow || window.matchMedia('(pointer: coarse)').matches) return;
-
-    window.addEventListener('mousemove', (e) => {
-      glow.style.opacity = '1';
-      glow.style.left = `${e.clientX}px`;
-      glow.style.top = `${e.clientY}px`;
-    }, { passive: true });
-
-    document.addEventListener('mouseleave', () => {
-      glow.style.opacity = '0';
-    });
-  }
-
-  function initParticles() {
-    const canvas = $('#particle-canvas');
-    if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const ctx = canvas.getContext('2d');
-    let w, h, particles = [];
-    const mouse = { x: -9999, y: -9999 };
-
-    function resize() {
-      w = canvas.width = window.innerWidth;
-      h = canvas.height = window.innerHeight;
-      const count = Math.min(48, Math.floor((w * h) / 28000));
-      particles = Array.from({ length: count }, () => ({
-        x: Math.random() * w,
-        y: Math.random() * h,
-        vx: (Math.random() - 0.5) * 0.45,
-        vy: (Math.random() - 0.5) * 0.45,
-        r: Math.random() * 1.6 + 0.8,
-      }));
-    }
-
-    window.addEventListener('mousemove', (e) => {
-      mouse.x = e.clientX;
-      mouse.y = e.clientY;
-    }, { passive: true });
-    window.addEventListener('resize', resize);
-    resize();
-
-    function draw() {
-      ctx.clearRect(0, 0, w, h);
-      const isDark = document.documentElement.classList.contains('dark');
-      const dotColor = isDark ? 'rgba(0, 229, 255, 0.38)' : 'rgba(8, 145, 178, 0.28)';
-
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        if (p.x < 0 || p.x > w) p.vx *= -1;
-        if (p.y < 0 || p.y > h) p.vy *= -1;
-
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = dotColor;
-        ctx.fill();
-
-        for (let j = i + 1; j < particles.length; j++) {
-          const q = particles[j];
-          const dist = Math.hypot(p.x - q.x, p.y - q.y);
-          if (dist < 120) {
-            ctx.beginPath();
-            ctx.moveTo(p.x, p.y);
-            ctx.lineTo(q.x, q.y);
-            ctx.strokeStyle = isDark
-              ? `rgba(0, 229, 255, ${(1 - dist / 120) * 0.14})`
-              : `rgba(8, 145, 178, ${(1 - dist / 120) * 0.12})`;
-            ctx.stroke();
-          }
+  // ── Wax Seal Stamps ─────────────────────────────────────────────────────
+  function initWaxSeals() {
+    $$('.wax-seal').forEach((seal) => {
+      const trigger = () => {
+        PaperSound.stamp();
+        seal.classList.add('stamped');
+        setTimeout(() => seal.classList.remove('stamped'), 420);
+      };
+      seal.addEventListener('click', trigger);
+      seal.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          trigger();
         }
+      });
+    });
+  }
 
-        const mDist = Math.hypot(p.x - mouse.x, p.y - mouse.y);
-        if (mDist < 150) {
-          ctx.beginPath();
-          ctx.moveTo(p.x, p.y);
-          ctx.lineTo(mouse.x, mouse.y);
-          ctx.strokeStyle = isDark
-            ? `rgba(168, 85, 247, ${(1 - mDist / 150) * 0.28})`
-            : `rgba(124, 58, 237, ${(1 - mDist / 150) * 0.2})`;
-          ctx.stroke();
-        }
+  // ── Desktop Road SVG Nodes + Route Drawer Waypoints ─────────────────────
+  let activeMilestoneIndex = 0;
+
+  function renderRoadNodes(activeIdx) {
+    const group = $('#road-nodes-group');
+    if (!group) return;
+    const svgNS = 'http://www.w3.org/2000/svg';
+    group.innerHTML = '';
+
+    WAYPOINTS.forEach((wp, idx) => {
+      const cy = 30 + idx * 105;
+      const cx = idx % 2 === 1 ? 46 : 60;
+      const isActive = idx === activeIdx;
+
+      const g = document.createElementNS(svgNS, 'g');
+      g.setAttribute('class', 'road-node');
+      g.setAttribute('role', 'button');
+      g.setAttribute('tabindex', '0');
+      g.setAttribute('aria-label', `${wp.mile}: ${wp.title}`);
+
+      const outer = document.createElementNS(svgNS, 'circle');
+      outer.setAttribute('cx', String(cx));
+      outer.setAttribute('cy', String(cy));
+      outer.setAttribute('r', isActive ? '13' : '10');
+      outer.setAttribute('fill', isActive ? '#DF9F32' : '#FAF7F0');
+      outer.setAttribute('stroke', isActive ? '#1E2224' : '#A69888');
+      outer.setAttribute('stroke-width', isActive ? '2' : '1.5');
+      if (isActive) {
+        outer.style.filter = 'drop-shadow(0 2px 4px rgba(223, 159, 50, 0.4))';
       }
-      requestAnimationFrame(draw);
-    }
-    draw();
-  }
 
-  function initTiltAndMagnetic() {
-    if (window.matchMedia('(pointer: coarse)').matches) return;
+      const inner = document.createElementNS(svgNS, 'circle');
+      inner.setAttribute('cx', String(cx));
+      inner.setAttribute('cy', String(cy));
+      inner.setAttribute('r', isActive ? '7' : '4');
+      inner.setAttribute('fill', isActive ? '#FFFFFF' : '#D88A58');
 
-    $$('.tilt-card').forEach((card) => {
-      card.addEventListener('mousemove', (e) => {
-        const r = card.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width - 0.5;
-        const y = (e.clientY - r.top) / r.height - 0.5;
-        card.style.transform = `perspective(600px) rotateX(${(-y * 8).toFixed(2)}deg) rotateY(${(x * 8).toFixed(2)}deg) translateY(-2px)`;
-      });
-      card.addEventListener('mouseleave', () => {
-        card.style.transform = '';
-      });
-    });
+      const txt = document.createElementNS(svgNS, 'text');
+      txt.setAttribute('x', String(cx + (idx % 2 === 1 ? -20 : 20)));
+      txt.setAttribute('y', String(cy + 4));
+      txt.setAttribute('fill', isActive ? '#1E2224' : '#7A6E5F');
+      txt.setAttribute('font-size', '10');
+      txt.setAttribute('font-family', "'DM Mono', monospace");
+      txt.setAttribute('font-weight', isActive ? '700' : '500');
+      txt.setAttribute('text-anchor', idx % 2 === 1 ? 'end' : 'start');
+      txt.textContent = `0${idx}`;
 
-    $$('.magnetic-btn').forEach((btn) => {
-      btn.addEventListener('mousemove', (e) => {
-        const r = btn.getBoundingClientRect();
-        const x = (e.clientX - r.left - r.width / 2) * 0.2;
-        const y = (e.clientY - r.top - r.height / 2) * 0.2;
-        btn.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
-      });
-      btn.addEventListener('mouseleave', () => {
-        btn.style.transform = '';
-      });
-    });
-  }
+      const activate = () => {
+        PaperSound.stamp();
+        jumpToSection(wp.id);
+      };
 
-  function initCounters() {
-    $$('[data-count]').forEach((el) => {
-      const target = parseInt(el.dataset.count, 10);
-      let current = 0;
-      const step = Math.max(1, Math.ceil(target / 40));
-      const timer = setInterval(() => {
-        current += step;
-        if (current >= target) {
-          el.textContent = `${target.toLocaleString()}+`;
-          clearInterval(timer);
-        } else {
-          el.textContent = current.toLocaleString();
-        }
-      }, 28);
-    });
-  }
-
-  function initMobileMenu() {
-    const btn = $('#mobile-menu-btn');
-    const menu = $('#mobile-menu');
-    if (!btn || !menu) return;
-
-    btn.addEventListener('click', () => {
-      const open = !menu.classList.contains('hidden');
-      menu.classList.toggle('hidden');
-      btn.setAttribute('aria-expanded', String(!open));
-    });
-    menu.querySelectorAll('a').forEach((a) => {
-      a.addEventListener('click', () => {
-        menu.classList.add('hidden');
-        btn.setAttribute('aria-expanded', 'false');
-      });
-    });
-  }
-
-  function setActiveNav(sectionId) {
-    $$('.nav-link[data-section]').forEach((link) => {
-      link.classList.toggle('active', link.dataset.section === sectionId);
-    });
-  }
-
-  function initSmoothScroll() {
-    document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
-      anchor.addEventListener('click', (e) => {
-        const href = anchor.getAttribute('href');
-        if (!href || href === '#') return;
-        const target = document.querySelector(href);
-        if (!target) return;
-
-        e.preventDefault();
-        SoundFX.playClick();
-        const headerOffset = 72;
-        const top = target.getBoundingClientRect().top + window.scrollY - headerOffset;
-        window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
-
-        const id = href.slice(1);
-        if (['about', 'projects', 'skills', 'journey', 'contact'].includes(id)) {
-          setActiveNav(id);
-        } else if (id === 'hero') {
-          setActiveNav('');
+      g.addEventListener('click', activate);
+      g.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          activate();
         }
       });
+
+      g.appendChild(outer);
+      g.appendChild(inner);
+      g.appendChild(txt);
+      group.appendChild(g);
     });
   }
 
-  function initScrollSpy() {
-    const sections = ['about', 'projects', 'skills', 'journey', 'contact'];
-    let ticking = false;
-    window.addEventListener('scroll', () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => {
-        const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40;
-        if (atBottom) {
-          setActiveNav('contact');
-          ticking = false;
-          return;
-        }
-        let current = '';
-        for (const id of sections) {
-          const el = document.getElementById(id);
-          if (el && el.getBoundingClientRect().top <= 160) {
-            current = id;
-          }
-        }
-        setActiveNav(current);
-        ticking = false;
-      });
-    }, { passive: true });
-  }
-
-  function initTyping() {
-    const el = $('#typing-role');
-    if (!el || !TYPING_ROLES.length) return;
-    let roleIdx = 0, charIdx = 0, deleting = false, pauseMs = 0;
-
-    function tick() {
-      const role = TYPING_ROLES[roleIdx];
-      if (pauseMs > 0) { pauseMs -= 50; return setTimeout(tick, 50); }
-      if (!deleting) {
-        charIdx++;
-        el.textContent = role.substring(0, charIdx);
-        if (charIdx === role.length) { deleting = true; pauseMs = 2000; }
-        setTimeout(tick, 50 + Math.random() * 40);
-      } else {
-        charIdx--;
-        el.textContent = role.substring(0, charIdx);
-        if (charIdx === 0) { deleting = false; roleIdx = (roleIdx + 1) % TYPING_ROLES.length; pauseMs = 350; }
-        setTimeout(tick, 28);
-      }
-    }
-    setTimeout(tick, 700);
-  }
-
-  function initOrbitNodes() {
-    const container = $('#orbit-nodes-container');
+  function renderDrawerWaypoints(activeId) {
+    const container = $('#drawer-waypoints');
     if (!container) return;
-    const stage = container.closest('.orbit-stage');
-    const cx = stage.offsetWidth / 2;
-    const cy = stage.offsetHeight / 2;
-    const outerR = stage.offsetWidth * 0.42;
-    const innerR = stage.offsetWidth * 0.29;
 
-    function place(nodes, radius, offsetAngle) {
-      nodes.forEach((node, i) => {
-        const angle = offsetAngle + (2 * Math.PI * i) / nodes.length;
-        const el = document.createElement('div');
-        el.className = 'orbit-node';
-        el.style.left = `${cx + radius * Math.cos(angle)}px`;
-        el.style.top = `${cy + radius * Math.sin(angle)}px`;
-        el.setAttribute('title', node.name);
-        el.innerHTML = `${ICONS[node.icon] || ''}<span class="orbit-tooltip">${node.name}</span>`;
-        container.appendChild(el);
+    container.innerHTML = `
+      <p class="font-mono" style="margin: 0 0 0.25rem; font-size: 11px; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.08em;">
+        Tap any waypoint to pedal immediately:
+      </p>
+      ${WAYPOINTS.map((wp, idx) => `
+        <button type="button" class="waypoint-item ${wp.id === activeId ? 'active' : ''}" data-waypoint-id="${escapeHtml(wp.id)}">
+          <div class="wax-seal wax-seal-sm ${escapeHtml(wp.sealColor)}" style="margin-top: 2px;">
+            <div class="wax-seal-ring"></div>
+            <span class="wax-seal-label">0${idx}</span>
+          </div>
+          <div style="flex: 1; min-width: 0;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;">
+              <span class="font-mono" style="font-size: 11px; font-weight: 700; color: var(--paper-kraft); text-transform: uppercase;">
+                ${escapeHtml(wp.mile)} // ${escapeHtml(wp.subtitle)}
+              </span>
+              <span class="paper-badge" style="font-size: 10px;">${escapeHtml(wp.badge)}</span>
+            </div>
+            <div class="font-syne" style="font-weight: 700; font-size: 0.95rem; color: var(--ink-primary); margin-top: 2px;">
+              ${escapeHtml(wp.title)}
+            </div>
+            <p class="muted-copy" style="font-size: 0.78rem; margin-top: 2px;">
+              ${escapeHtml(wp.summary)}
+            </p>
+          </div>
+          <span style="align-self: center; color: var(--ink-muted);">&rarr;</span>
+        </button>
+      `).join('')}
+    `;
+
+    $$('.waypoint-item', container).forEach((btn) => {
+      btn.addEventListener('click', () => {
+        PaperSound.stamp();
+        jumpToSection(btn.dataset.waypointId);
+        closeDrawer();
+      });
+    });
+  }
+
+  // ── Route Drawer Controls ───────────────────────────────────────────────
+  const drawer = () => $('#route-drawer');
+  const openMapBtn = () => $('#open-map-btn');
+
+  function openDrawer() {
+    const el = drawer();
+    if (!el) return;
+    const activeWp = WAYPOINTS[activeMilestoneIndex] || WAYPOINTS[0];
+    renderDrawerWaypoints(activeWp ? activeWp.id : 'arrival');
+    el.classList.add('open');
+    el.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('menu-is-open');
+    if (openMapBtn()) openMapBtn().setAttribute('aria-expanded', 'true');
+    PaperSound.rustle();
+  }
+
+  function closeDrawer() {
+    const el = drawer();
+    if (!el) return;
+    el.classList.remove('open');
+    el.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('menu-is-open');
+    if (openMapBtn()) openMapBtn().setAttribute('aria-expanded', 'false');
+  }
+
+  function initDrawerAndSteppers() {
+    const openBtn = openMapBtn();
+    const closeBtn = $('#close-map-btn');
+    const scrim = $('#drawer-scrim');
+    const mobileWpBtn = $('#mobile-waypoint-btn');
+    const prevBtn = $('#mobile-prev-btn');
+    const nextBtn = $('#mobile-next-btn');
+
+    if (openBtn) openBtn.addEventListener('click', openDrawer);
+    if (mobileWpBtn) mobileWpBtn.addEventListener('click', openDrawer);
+    if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+    if (scrim) scrim.addEventListener('click', closeDrawer);
+
+    if (prevBtn) {
+      prevBtn.addEventListener('click', () => {
+        PaperSound.stamp();
+        const targetIdx = Math.max(0, activeMilestoneIndex - 1);
+        if (WAYPOINTS[targetIdx]) jumpToSection(WAYPOINTS[targetIdx].id);
       });
     }
 
-    place(ORBIT_NODES.filter((n) => n.ring === 'outer'), outerR, -Math.PI / 2);
-    place(ORBIT_NODES.filter((n) => n.ring === 'inner'), innerR, 0);
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        PaperSound.stamp();
+        const targetIdx = Math.min(WAYPOINTS.length - 1, activeMilestoneIndex + 1);
+        if (WAYPOINTS[targetIdx]) jumpToSection(WAYPOINTS[targetIdx].id);
+      });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && drawer() && drawer().classList.contains('open')) {
+        closeDrawer();
+      }
+    });
+
+    $$('[data-jump]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        PaperSound.stamp();
+        jumpToSection(btn.dataset.jump);
+      });
+    });
   }
 
-  function initAboutLogos() {
-    const grid = $('#about-logo-grid');
-    if (!grid) return;
-    grid.innerHTML = ABOUT_LOGOS.map((item) => `
-      <div class="bento-logo-tile tilt-card">
-        ${ICONS[item.icon] || ''}
-        <span>${item.name}</span>
-      </div>
-    `).join('');
+  // ── Scroll-Driven Cyclist Physics & Active Waypoint Sync ────────────────
+  function initJourneyPhysics() {
+    const roadPath = $('#road-center-path');
+    const roadSvg = $('#road-svg');
+    const cyclistAnchor = $('#desktop-cyclist-anchor');
+    const cyclistContainer = $('#desktop-cyclist');
+    const rearWheel = $('.cyclist-wheel-rear');
+    const frontWheel = $('.cyclist-wheel-front');
+    const pedalArm = $('#desktop-pedal-arm');
+    const mobileMini = $('#mobile-mini-cyclist');
+
+    const headerMileNum = $('#header-mile-num');
+    const headerMileTitle = $('#header-mile-title');
+    const mobileMileLabel = $('#mobile-mile-label');
+    const mobileMileName = $('#mobile-mile-name');
+    const mobilePrev = $('#mobile-prev-btn');
+    const mobileNext = $('#mobile-next-btn');
+
+    const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let reducedMotion = reducedMotionQuery.matches;
+    if (reducedMotionQuery.addEventListener) {
+      reducedMotionQuery.addEventListener('change', (e) => { reducedMotion = e.matches; });
+    }
+
+    const wheelCircumference = Math.PI * 48;
+    let lastScrollY = window.scrollY || 0;
+    let lastTime = performance.now();
+    let velocity = 0;
+    let leanAngle = 0;
+    let rafId = null;
+    let lastRenderedMilestone = -1;
+
+    function syncMilestoneUI(idx) {
+      if (idx === lastRenderedMilestone) return;
+      lastRenderedMilestone = idx;
+      activeMilestoneIndex = idx;
+      const wp = WAYPOINTS[idx] || WAYPOINTS[0];
+      if (!wp) return;
+
+      if (headerMileNum) headerMileNum.textContent = wp.mile;
+      if (headerMileTitle) headerMileTitle.textContent = wp.title;
+      if (mobileMileLabel) mobileMileLabel.textContent = wp.mile;
+      if (mobileMileName) mobileMileName.textContent = wp.shortName;
+      if (mobilePrev) mobilePrev.disabled = idx === 0;
+      if (mobileNext) mobileNext.disabled = idx === WAYPOINTS.length - 1;
+
+      renderRoadNodes(idx);
+    }
+
+    function detectActiveWaypoint() {
+      const scrollMid = window.scrollY + window.innerHeight * 0.35;
+      let activeIdx = 0;
+      WAYPOINTS.forEach((wp, idx) => {
+        const el = document.getElementById(wp.id);
+        if (el && el.offsetTop <= scrollMid) {
+          activeIdx = idx;
+        }
+      });
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40) {
+        activeIdx = WAYPOINTS.length - 1;
+      }
+      return activeIdx;
+    }
+
+    function updateFrame() {
+      const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
+      const docHeight = Math.max(
+        document.body.scrollHeight,
+        document.documentElement.scrollHeight
+      );
+      const winHeight = window.innerHeight || 800;
+      const maxScroll = Math.max(docHeight - winHeight, 1);
+      const progress = Math.min(Math.max(scrollY / maxScroll, 0), 1);
+
+      const now = performance.now();
+      const dt = Math.max(now - lastTime, 16);
+      lastTime = now;
+      const deltaY = scrollY - lastScrollY;
+      lastScrollY = scrollY;
+
+      velocity = velocity * 0.75 + (deltaY / (dt / 16)) * 0.25;
+      const dir = Math.abs(velocity) < 0.2 ? 0 : velocity > 0 ? 1 : -1;
+      const targetLean = reducedMotion ? 0 : dir === 1 ? 3.2 : dir === -1 ? -3.2 : 0;
+      leanAngle = leanAngle * 0.82 + targetLean * 0.18;
+
+      const wheelDeg = reducedMotion ? 0 : (scrollY / wheelCircumference) * 360;
+      const bobY = reducedMotion ? 0 : Math.sin(scrollY * 0.045) * 2;
+
+      // Move cyclist along SVG path on desktop (clamped between nodes 00 and 06)
+      if (roadPath && roadSvg && cyclistAnchor) {
+        try {
+          const totalLen = roadPath.getTotalLength();
+          const minDist = totalLen * 0.015;
+          const maxDist = totalLen * 0.97;
+          const dist = minDist + progress * (maxDist - minDist);
+          const pt = roadPath.getPointAtLength(dist);
+          const nextPt = roadPath.getPointAtLength(Math.min(dist + 6, totalLen));
+          const svgRect = roadSvg.getBoundingClientRect();
+          const scaleX = svgRect.width / 120;
+          const scaleY = svgRect.height / 700;
+          const rawAngle = (Math.atan2((nextPt.y - pt.y) * scaleY, (nextPt.x - pt.x) * scaleX) * 180) / Math.PI - 90;
+          const roadTilt = Math.max(-14, Math.min(14, rawAngle));
+          const pxX = pt.x * scaleX - 80;
+          const pxY = pt.y * scaleY - 106;
+          cyclistAnchor.style.transform = `translate3d(${pxX.toFixed(1)}px, ${pxY.toFixed(1)}px, 0) rotate(${roadTilt.toFixed(1)}deg)`;
+        } catch {
+          // Safe fallback if SVG path length unavailable
+        }
+      }
+
+      if (cyclistContainer) {
+        cyclistContainer.style.transform = `scale(0.52) translate3d(0, ${bobY.toFixed(2)}px, 0) rotate(${leanAngle.toFixed(2)}deg)`;
+      }
+
+      if (rearWheel) rearWheel.style.transform = `rotate(${wheelDeg.toFixed(1)}deg)`;
+      if (frontWheel) frontWheel.style.transform = `rotate(${wheelDeg.toFixed(1)}deg)`;
+      if (pedalArm) {
+        const rad = ((wheelDeg % 360) * Math.PI) / 180;
+        pedalArm.setAttribute('x2', (74 + Math.cos(rad) * 11).toFixed(1));
+        pedalArm.setAttribute('y2', (106 + Math.sin(rad) * 11).toFixed(1));
+      }
+
+      if (mobileMini) {
+        mobileMini.style.left = `calc(${(progress * 78).toFixed(2)}% + 2px)`;
+      }
+
+      syncMilestoneUI(detectActiveWaypoint());
+
+      if (Math.abs(velocity) > 0.05 || Math.abs(leanAngle) > 0.05) {
+        rafId = requestAnimationFrame(updateFrame);
+      } else {
+        rafId = null;
+      }
+    }
+
+    function onScroll() {
+      if (!rafId) rafId = requestAnimationFrame(updateFrame);
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    updateFrame();
   }
 
-  function openModal(id) {
-    const project = PROJECTS.find((p) => p.id === id);
-    if (!project) return;
+  // ── Mile 04: Interactive Milestones Selector ────────────────────────────
+  function initMilestonesSelector() {
+    const selector = $('#milestones-selector');
+    const detail = $('#milestone-detail');
+    if (!selector || !detail || !MILESTONES.length) return;
 
-    $('#modal-category').textContent = `${project.categoryLabel} · ${project.badge}`;
+    let selectedIdx = 0;
+
+    function render() {
+      selector.innerHTML = MILESTONES.map((m, idx) => `
+        <button type="button" class="milestone-btn ${idx === selectedIdx ? 'active' : ''}" data-milestone-idx="${idx}">
+          <div class="milestone-btn-title">${escapeHtml(m.name)}</div>
+          <div class="milestone-btn-sub">${escapeHtml(m.place)}</div>
+        </button>
+      `).join('');
+
+      const active = MILESTONES[selectedIdx];
+      detail.innerHTML = `
+        <div style="flex: 1;">
+          <span class="font-mono" style="font-size: 10px; text-transform: uppercase; color: var(--ink-muted); display: block;">
+            Selected Milestone // ${escapeHtml(active.badge)}
+          </span>
+          <h3 style="font-size: 1.15rem; margin: 0.15rem 0 0.3rem;">${escapeHtml(active.name)}</h3>
+          <p class="muted-copy">${escapeHtml(active.detail)}</p>
+        </div>
+        <div style="flex-shrink: 0;">
+          <span class="font-mono" style="font-size: 10px; text-transform: uppercase; color: var(--ink-muted); display: block;">
+            Highlight
+          </span>
+          <div class="font-mono" style="font-weight: 700; color: var(--paper-slate); font-size: 0.85rem;">
+            ${escapeHtml(active.impact)}
+          </div>
+        </div>
+      `;
+
+      $$('.milestone-btn', selector).forEach((btn) => {
+        btn.addEventListener('click', () => {
+          PaperSound.stamp();
+          selectedIdx = Number(btn.dataset.milestoneIdx);
+          render();
+        });
+      });
+    }
+
+    render();
+  }
+
+  // ── Mile 05: Projects Archive & Dossier Modal ───────────────────────────
+  function openProjectModal(projectId) {
+    const project = PROJECTS.find((p) => p.id === projectId);
+    const modal = $('#project-modal');
+    if (!project || !modal) return;
+
+    $('#modal-category').textContent = project.categoryLabel;
     $('#modal-title').textContent = project.title;
     $('#modal-summary').textContent = project.summary;
-    $('#modal-highlights').innerHTML = project.highlights.map((h) => `<li>${h}</li>`).join('');
-    $('#modal-tags').innerHTML = project.tags.map((t) => `<span class="tag-chip">${t}</span>`).join('');
+    $('#modal-highlights').innerHTML = project.highlights
+      .map((h) => `<li>${escapeHtml(h)}</li>`)
+      .join('');
+    $('#modal-tags').innerHTML = project.tags
+      .map((t) => `<span class="paper-badge tape">${escapeHtml(t)}</span>`)
+      .join('');
 
     const ghLink = $('#modal-github-link');
-    if (project.github) {
-      ghLink.href = project.github;
-      ghLink.classList.remove('hidden');
-    } else {
-      ghLink.classList.add('hidden');
-    }
+    if (ghLink) ghLink.href = project.github;
 
-    $('#project-modal').classList.remove('hidden');
-    document.body.style.overflow = 'hidden';
+    modal.classList.remove('hidden');
+    document.body.classList.add('menu-is-open');
+    PaperSound.rustle();
   }
 
-  function closeModal() {
-    $('#project-modal').classList.add('hidden');
-    document.body.style.overflow = '';
+  function closeProjectModal() {
+    const modal = $('#project-modal');
+    if (!modal) return;
+    modal.classList.add('hidden');
+    document.body.classList.remove('menu-is-open');
   }
 
-  function initProjects() {
-    const gridEl = $('#projects-grid');
-    const filtersEl = $('#project-filters');
-    if (!gridEl || !filtersEl) return;
+  function initProjectsArchive() {
+    const grid = $('#projects-grid');
+    const filters = $('#project-filters');
+    if (!grid) return;
 
-    function render(filter) {
-      const list = filter === 'all' ? PROJECTS : PROJECTS.filter((p) => p.category === filter);
-      gridEl.innerHTML = list.map((p) => `
-        <article class="project-card glass-card tilt-card">
-          <div>
-            <div class="project-top">
-              <span class="project-badge">${p.badge}</span>
-              <span class="project-cat">${p.categoryLabel}</span>
-            </div>
-            <button type="button" class="project-title-btn" data-open-project="${p.id}">${p.title}</button>
-            <p class="project-summary">${p.summary}</p>
+    function render(filter = 'all') {
+      const items = filter === 'all' ? PROJECTS : PROJECTS.filter((p) => p.category === filter);
+      grid.innerHTML = items.map((p) => `
+        <article class="origami-card interactive origami-unfold">
+          <div class="origami-sheen" aria-hidden="true"></div>
+          <div class="origami-crease-top" aria-hidden="true"></div>
+          <div class="origami-crease-left" aria-hidden="true"></div>
+          <div class="origami-dogear" aria-hidden="true">
+            <div class="origami-dogear-triangle"></div>
+            <div class="origami-dogear-fold"></div>
           </div>
-          <div class="project-footer">
-            <div class="tag-list">${p.tags.map((t) => `<span class="tag-chip">${t}</span>`).join('')}</div>
-            <button type="button" class="details-btn" data-open-project="${p.id}">Details →</button>
+          <div class="origami-body">
+            <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.5rem; padding-right: 1.25rem;">
+              <span class="font-mono" style="font-size: 12px; font-weight: 700; color: var(--paper-kraft);">
+                ${escapeHtml(p.code)}
+              </span>
+              <span class="paper-badge ${escapeHtml(p.badgeVariant || 'tape')}">${escapeHtml(p.badge)}</span>
+            </div>
+            <h3 style="font-size: 1.2rem; margin-bottom: 0.35rem;">${escapeHtml(p.title)}</h3>
+            <p class="muted-copy">${escapeHtml(p.summary)}</p>
+            <div class="ledger-foot">
+              <button type="button" class="ledger-link" data-open-project="${escapeHtml(p.id)}">
+                <span>Unfold Dossier</span>
+                <span>&rarr;</span>
+              </button>
+              <a href="${escapeHtml(p.github)}" target="_blank" rel="noopener noreferrer" class="ledger-link">
+                <span>GitHub</span>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                  <polyline points="15 3 21 3 21 9"></polyline>
+                  <line x1="10" y1="14" x2="21" y2="3"></line>
+                </svg>
+              </a>
+            </div>
           </div>
         </article>
       `).join('');
 
-      gridEl.querySelectorAll('[data-open-project]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          SoundFX.playPop();
-          openModal(btn.dataset.openProject);
-        });
+      $$('[data-open-project]', grid).forEach((btn) => {
+        btn.addEventListener('click', () => openProjectModal(btn.dataset.openProject));
       });
-      initTiltAndMagnetic();
     }
 
-    filtersEl.querySelectorAll('.filter-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        SoundFX.playClick();
-        filtersEl.querySelectorAll('.filter-btn').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        render(btn.dataset.filter);
+    if (filters) {
+      $$('.filter-pill', filters).forEach((btn) => {
+        btn.addEventListener('click', () => {
+          PaperSound.stamp();
+          $$('.filter-pill', filters).forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          render(btn.dataset.filter);
+        });
       });
+    }
+
+    // Bind static dossier triggers (e.g. Mile 02 RapidAid button)
+    $$('[data-open-project]').forEach((btn) => {
+      btn.addEventListener('click', () => openProjectModal(btn.dataset.openProject));
     });
 
     render('all');
   }
 
-  function initModal() {
+  function initProjectModal() {
     const modal = $('#project-modal');
     if (!modal) return;
-    $('#close-modal-btn').addEventListener('click', () => { SoundFX.playClick(); closeModal(); });
-    $('#modal-done-btn').addEventListener('click', () => { SoundFX.playClick(); closeModal(); });
-    modal.addEventListener('click', (e) => { if (e.target === modal) { SoundFX.playClick(); closeModal(); } });
+    const closeBtn = $('#close-modal-btn');
+    const doneBtn = $('#modal-done-btn');
+
+    if (closeBtn) closeBtn.addEventListener('click', closeProjectModal);
+    if (doneBtn) doneBtn.addEventListener('click', closeProjectModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeProjectModal();
+    });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !modal.classList.contains('hidden')) { SoundFX.playClick(); closeModal(); }
+      if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+        closeProjectModal();
+      }
     });
   }
 
-  function initSkills() {
-    const container = $('#skills-categories');
-    const filtersEl = $('#skill-filters');
-    if (!container) return;
-
-    function renderSkills(filter = 'all') {
-      const groups = filter === 'all' ? SKILLS_DATA : SKILLS_DATA.filter((g) => g.category === filter);
-      container.innerHTML = groups.map((group) => `
-        <div class="skill-group glass-card">
-          <h3 class="skill-group-title">${group.title}</h3>
-          <div class="skill-bar-list">
-            ${group.items.map((item) => `
-              <div class="skill-bar-row">
-                <div class="skill-bar-head">
-                  <span class="skill-bar-name">
-                    ${item.icon && ICONS[item.icon] ? ICONS[item.icon] : ''}
-                    ${item.name}
-                  </span>
-                  <span class="skill-pct">${item.pct}%</span>
-                </div>
-                <div class="skill-bar-track">
-                  <div class="skill-bar-fill" data-pct="${item.pct}"></div>
-                </div>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-      `).join('');
-
-      requestAnimationFrame(() => {
-        container.querySelectorAll('.skill-bar-fill').forEach((bar) => {
-          bar.style.width = `${bar.dataset.pct}%`;
-        });
-      });
-    }
-
-    if (filtersEl) {
-      filtersEl.querySelectorAll('.filter-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          SoundFX.playClick();
-          filtersEl.querySelectorAll('.filter-btn').forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-          renderSkills(btn.dataset.skillFilter);
-        });
-      });
-    }
-
-    renderSkills('all');
-  }
-
+  // ── Mile 06: Terminal, Copy Handle, and CallAnuu Dispatch ───────────────
   function initTerminal() {
     const output = $('#terminal-output');
     const tabs = $$('.term-tab');
@@ -520,7 +675,7 @@
 
     tabs.forEach((tab) => {
       tab.addEventListener('click', () => {
-        SoundFX.playClick();
+        PaperSound.stamp();
         tabs.forEach((t) => t.classList.remove('active'));
         tab.classList.add('active');
         output.innerHTML = `<code>${TERMINAL_COMMANDS[tab.dataset.cmd] || ''}</code>`;
@@ -528,111 +683,80 @@
     });
   }
 
+  function initCopyHandle() {
+    const emailBtn = $('#copy-email-btn');
+    const emailLabel = $('#copy-email-label');
+    if (emailBtn) {
+      emailBtn.addEventListener('click', () => {
+        PaperSound.stamp();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText('anuumeshh@gmail.com').then(() => {
+            if (emailLabel) {
+              emailLabel.textContent = 'Copied';
+              setTimeout(() => { emailLabel.textContent = 'Copy'; }, 2200);
+            }
+          }).catch(() => {});
+        }
+      });
+    }
+  }
 
   function initCallAnuuPortal() {
-    const portal = $('#callanuu-portal');
-    if (!portal) return;
+    const form = $('#callanuu-form');
+    const senderInput = $('#call-sender');
+    const msgInput = $('#call-input');
+    const resp = $('#call-response');
+    if (!form || !msgInput || !resp) return;
 
-    const input = portal.querySelector('.call-input');
-    const btn = portal.querySelector('.call-submit');
-    const resp = portal.querySelector('.call-response');
-    if (!input || !btn || !resp) return;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const message = msgInput.value.trim();
+      const sender = (senderInput && senderInput.value.trim()) || 'PortfolioVisitor';
+      if (!message) return;
 
-    btn.addEventListener('click', async () => {
-      const msg = input.value.trim();
-      if (!msg) return;
-      resp.textContent = '⏳ Sending…';
+      PaperSound.stamp();
+      resp.textContent = 'Dispatching signal...';
+      resp.style.color = 'var(--ink-muted)';
+
       try {
-        const result = await fetch('/send', {
+        const res = await fetch('/send', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            message: msg,
-            sender: 'PortfolioSite',
-            recipient: 'anumesh',
-          }),
-        }).then(r => {
-          if (!r.ok) return r.json().then(err => { throw new Error(err.detail || 'Failed'); });
-          return r.json();
+            message,
+            sender,
+            recipient: 'anumesh'
+          })
         });
-        resp.textContent = `✅ Sent to ${result.recipient}`;
-        input.value = '';
-      } catch (e) {
-        resp.textContent = `❌ ${e.message}`;
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.detail || `Dispatch failed (${res.status})`);
+        }
+
+        const data = await res.json();
+        resp.textContent = `Signal delivered to ${data.recipient || 'Anumesh'}.`;
+        resp.style.color = 'var(--paper-sage)';
+        msgInput.value = '';
+        PaperSound.bell();
+      } catch (err) {
+        resp.textContent = err.message || 'Could not reach /send endpoint.';
+        resp.style.color = 'var(--paper-clay)';
       }
     });
   }
 
-  function initCopy() {
-    const btn = $('#copy-handle-btn');
-    if (!btn) return;
-    btn.addEventListener('click', () => {
-      SoundFX.playSuccess();
-      navigator.clipboard.writeText('https://github.com/Anuumeshhh').then(() => {
-        const orig = btn.textContent;
-        btn.textContent = 'Copied!';
-        setTimeout(() => { btn.textContent = orig; }, 1800);
-      });
-    });
-  }
-
-  function initScrollAnimations() {
-    const animateEls = $$('.glass-card, .timeline-item, .hero-copy, .hero-visual, .metric-card');
-    const style = document.createElement('style');
-    style.textContent = `
-      .reveal-hidden { opacity: 0; transform: translateY(24px); }
-      .reveal-visible { opacity: 1; transform: translateY(0); transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), transform 0.55s cubic-bezier(0.16, 1, 0.3, 1); }
-    `;
-    document.head.appendChild(style);
-    animateEls.forEach((el) => el.classList.add('reveal-hidden'));
-
-    if ('IntersectionObserver' in window) {
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.remove('reveal-hidden');
-            entry.target.classList.add('reveal-visible');
-            observer.unobserve(entry.target);
-          }
-        });
-      }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
-      animateEls.forEach((el) => observer.observe(el));
-    } else {
-      animateEls.forEach((el) => { el.classList.remove('reveal-hidden'); el.classList.add('reveal-visible'); });
-    }
-  }
-
-  function initOrbitResize() {
-    let t;
-    window.addEventListener('resize', () => {
-      clearTimeout(t);
-      t = setTimeout(() => {
-        const c = $('#orbit-nodes-container');
-        if (c) { c.innerHTML = ''; initOrbitNodes(); }
-      }, 250);
-    });
-  }
-
+  // ── Initialise ──────────────────────────────────────────────────────────
   document.addEventListener('DOMContentLoaded', () => {
     initSoundToggle();
-    initTheme();
-    initCursorGlow();
-    initParticles();
-    initMobileMenu();
-    initSmoothScroll();
-    initScrollSpy();
-    initTyping();
-    initCounters();
-    initOrbitNodes();
-    initAboutLogos();
-    initProjects();
-    initModal();
-    initSkills();
+    initWaxSeals();
+    initDrawerAndSteppers();
+    initJourneyPhysics();
+    initMilestonesSelector();
+    initProjectsArchive();
+    initProjectModal();
     initTerminal();
+    initCopyHandle();
     initCallAnuuPortal();
-    initCopy();
-    initTiltAndMagnetic();
-    initScrollAnimations();
-    initOrbitResize();
   });
 })();

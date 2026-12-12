@@ -1,10 +1,9 @@
 from pathlib import Path
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 import httpx
-from fastapi import HTTPException
 from pydantic import BaseModel
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.util import get_remote_address
@@ -100,7 +99,7 @@ TOPICS = {
 
 @app.post("/send")
 @limiter.limit("5/minute")
-async def send_ntfy(payload: MessagePayload, request):
+async def send_ntfy(request: Request, payload: MessagePayload):
     recipient_key = payload.recipient.lower()
     if recipient_key not in TOPICS:
         raise HTTPException(status_code=400, detail="Unknown recipient")
