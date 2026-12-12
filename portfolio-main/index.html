@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anumesh Adhikari </title>
+  <meta name="description"
+    content="Portfolio of Anumesh Adhikari (@Anuumeshhh) — Student developer from Itahari, Nepal. FastAPI, WebSocket, Python, Node.js, PHP, TensorFlow, and full-stack web apps." />
+  <meta name="keywords"
+    content="Anumesh Adhikari, Anuumeshhh, Python, FastAPI, WebSockets, JavaScript, PHP, Node.js, TensorFlow, Flask, Django, Tailwind CSS, Itahari, Nepal" />
+  <meta property="og:title" content="Anumesh Adhikari " />
+  <meta property="og:description"
+    content="Web apps, real-time multiplayer systems, and backend APIs from Itahari, Nepal." />
+  <meta property="og:type" content="website" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Orbitron:wght@600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body>
+  <!-- Mouse-follow glow -->
+  <div id="cursor-glow" class="cursor-glow" aria-hidden="true"></div>
+
+  <!-- Particle canvas background -->
+  <canvas id="particle-canvas" class="particle-canvas" aria-hidden="true"></canvas>
+
+  <!-- Ambient grid + orbs -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="grid-overlay"></div>
+    <div class="glow-orb glow-orb-1"></div>
+    <div class="glow-orb glow-orb-2"></div>
+    <div class="glow-orb glow-orb-3"></div>
+  </div>
+
+  <!-- Top Navigation -->
+  <header id="site-header" class="site-header">
+    <div class="container header-inner">
+      <a href="#hero" class="brand-logo" aria-label="Anumesh Adhikari Home">
+        <span class="brand-mark"></></span>
+        <span class="brand-text">ANUMESH<span class="brand-dot">.</span>DEV</span>
+      </a>
+
+      <nav aria-label="Primary navigation" class="desktop-nav">
+        <a href="#about" class="nav-link" data-section="about">About</a>
+        <a href="#projects" class="nav-link" data-section="projects">Projects</a>
+        <a href="#skills" class="nav-link" data-section="skills">Stack</a>
+        <a href="#journey" class="nav-link" data-section="journey">Milestones</a>
+        <a href="#contact" class="nav-link" data-section="contact">Contact</a>
+      </nav>
+
+      <div class="header-actions">
+        <button id="sound-toggle" type="button" class="icon-btn" aria-label="Toggle UI sound effects"
+          title="Toggle UI sounds">
+          <svg id="sound-icon-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="sound-icon-off" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+
+        <button id="theme-toggle" type="button" class="icon-btn" aria-label="Toggle light or dark theme"
+          title="Toggle theme">
+          <svg id="theme-icon-sun" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path
+              d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41">
+            </path>
+          </svg>
+          <svg id="theme-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <a href="https://github.com/Anuumeshhh" target="_blank" rel="noopener noreferrer"
+          class="btn-outline-sm desktop-only">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" clip-rule="evenodd"
+              d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+          </svg>
+          <span>@Anuumeshhh</span>
+        </a>
+
+        <button id="mobile-menu-btn" type="button" class="icon-btn mobile-only" aria-label="Open navigation menu"
+          aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-menu" class="mobile-menu hidden">
+      <a href="#about" class="mobile-nav-link">About</a>
+      <a href="#projects" class="mobile-nav-link">Projects</a>
+      <a href="#skills" class="mobile-nav-link">Stack</a>
+      <a href="#journey" class="mobile-nav-link">Milestones</a>
+      <a href="#contact" class="mobile-nav-link">Contact</a>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Hero Section -->
+    <section id="hero" class="hero-section">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="status-row">
+            <span class="pill pill-live">
+              <span class="pulse-dot"></span>
+              Itahari, Koshi Province, Nepal
+            </span>
+            <span class="pill">Class 11 PCM</span>
+            <span class="pill">Koshi Tech Circle Member</span>
+          </div>
+
+          <h1 class="hero-title">
+            Hi, I&rsquo;m <span class="gradient-text">Anumesh Adhikari</span>
+          </h1>
+
+          <div class="role-ticker" aria-live="polite">
+            <span class="mono-prefix">>_</span>
+            <span id="typing-role" class="typing-text">Full-Stack Web & Realtime Builder</span>
+            <span class="cursor-blink">|</span>
+          </div>
+
+          <p class="hero-desc">
+            I build responsive web applications, live <strong>FastAPI + WebSocket</strong> multiplayer systems, and
+            <strong>Python-powered</strong> backend APIs. Active member of <strong>Koshi Tech Circle</strong> shipping
+            full-stack software to production.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#projects" class="btn-primary magnetic-btn">
+              <span>Explore Projects</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7" />
+              </svg>
+            </a>
+            <a href="https://github.com/Anuumeshhh" target="_blank" rel="noopener noreferrer"
+              class="btn-secondary magnetic-btn">
+              GitHub Profile
+            </a>
+            <a href="#contact" class="btn-ghost">Get in Touch</a>
+          </div>
+
+          <!-- Quick Recruiter Highlights -->
+          <div class="hero-metrics">
+            <div class="metric-card tilt-card">
+              <span class="metric-value" data-count="5">0</span>
+              <span class="metric-label">Backend Frameworks</span>
+            </div>
+            <div class="metric-card tilt-card">
+              <span class="metric-value" data-count="1000">0</span>
+              <span class="metric-label">Multiplayer Word Engine</span>
+            </div>
+            <div class="metric-card tilt-card">
+              <span class="metric-value">KTC</span>
+              <span class="metric-label">Koshi Tech Circle</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Orbiting Language Logos Core -->
+        <div class="hero-visual" aria-label="Interactive programming languages and technologies constellation">
+          <div class="orbit-stage">
+            <div class="orbit-ring orbit-ring-outer"></div>
+            <div class="orbit-ring orbit-ring-inner"></div>
+
+            <!-- Central Core Emblem -->
+            <div class="orbit-core">
+              <div class="orbit-core-inner">
+                <span class="core-tag">STACK</span>
+                <span class="core-monogram"><AA/></span>
+                <span class="core-sub">PY · JS · PHP</span>
+              </div>
+            </div>
+
+            <!-- Orbiting Language & Tech Logo Nodes -->
+            <div id="orbit-nodes-container" class="orbit-nodes"></div>
+          </div>
+          <p class="visual-caption mono">Hover any node to inspect stack</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="section border-top">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">01 // ABOUT ME</span>
+          <h2 class="section-title">Full-stack software development with a backend-first mindset.</h2>
+        </div>
+
+        <div class="about-grid">
+          <div class="about-text glass-card">
+            <p>
+              Alongside my <strong>Class 11 PCM</strong> studies in Itahari, Nepal, I build full-stack web applications
+              and real-time multiplayer systems using <strong>Python, FastAPI, WebSockets, JavaScript, Node.js, and
+                PHP</strong>, deploying production builds with <strong>Git & GitHub</strong> to
+              <strong>Vercel</strong> and <strong>Render</strong>.
+            </p>
+            <p>
+              I&rsquo;m an active member of <strong>Koshi Tech Circle</strong>, a community of developers and tech
+              enthusiasts in Koshi Province where we collaborate on projects, share knowledge, and push each other to
+              build better software.
+            </p>
+            <p>
+              My interests extend into <strong>machine learning</strong> with <strong>TensorFlow</strong> and
+              <strong>Flask/Django</strong> for API development. I focus on writing clean, maintainable backends and
+              deploying them reliably.
+            </p>
+
+            <div class="about-pillars">
+              <div class="pillar tilt-card">
+                <span class="pillar-title">Realtime Systems</span>
+                <span class="pillar-desc">WebSockets, room state sync & live mapping</span>
+              </div>
+              <div class="pillar tilt-card">
+                <span class="pillar-title">Backend APIs</span>
+                <span class="pillar-desc">FastAPI, Flask, Django, Node.js & PHP</span>
+              </div>
+              <div class="pillar tilt-card">
+                <span class="pillar-title">Shipping Mindset</span>
+                <span class="pillar-desc">Hackathon-tested, Git-versioned, cloud-deployed</span>
+              </div>
+            </div>
+
+            <!-- Language Logo Showcase Bento -->
+            <div class="logo-bento glass-card" aria-label="Core languages visual showcase">
+              <div class="bento-header">
+                <span class="mono-badge">CORE_STACK.SYS</span>
+                <span class="bento-status">READY</span>
+              </div>
+              <div id="about-logo-grid" class="about-logo-grid"></div>
+              <div class="bento-footer">
+                <span>Clean code, low-latency sync & production-grade APIs.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Projects Section -->
+    <section id="projects" class="section border-top">
+      <div class="container">
+        <div class="section-header-row">
+          <div>
+            <span class="section-eyebrow">02 // FEATURED WORK</span>
+            <h2 class="section-title">Selected Builds & Initiatives</h2>
+            <p class="section-subtitle">Backend APIs, cross-origin architecture, interactive UI, and Python-powered
+              services.</p>
+          </div>
+          <div id="project-filters" role="group" aria-label="Filter projects" class="filter-group">
+            <button type="button" data-filter="all" class="filter-btn active">All</button>
+            <button type="button" data-filter="backend" class="filter-btn">Backend & API</button>
+            <button type="button" data-filter="fullstack" class="filter-btn">Full-Stack</button>
+            <button type="button" data-filter="realtime" class="filter-btn">Realtime</button>
+          </div>
+        </div>
+
+        <div id="projects-grid" class="projects-grid"></div>
+      </div>
+    </section>
+
+    <!-- Skills & Tech Stack Section -->
+    <section id="skills" class="section border-top">
+      <div class="container">
+        <div class="section-header-row">
+          <div>
+            <span class="section-eyebrow">03 // TECH STACK</span>
+            <h2 class="section-title">Languages, Frameworks & Expertise</h2>
+            <p class="section-subtitle">Backend APIs, cross-origin architecture, interactive UI, and Python-powered
+              services.</p>
+          </div>
+          <div id="skill-filters" role="group" aria-label="Filter skills" class="filter-group">
+            <button type="button" data-skill-filter="all" class="filter-btn active">All</button>
+            <button type="button" data-skill-filter="backend" class="filter-btn">Backend & CORS</button>
+            <button type="button" data-skill-filter="frontend" class="filter-btn">Interactive UI</button>
+            <button type="button" data-skill-filter="cloud" class="filter-btn">ML & Cloud</button>
+          </div>
+        </div>
+
+        <div id="skills-categories" class="skills-grid"></div>
+      </div>
+    </section>
+
+    <!-- Milestones & Community Section -->
+    <section id="journey" class="section border-top">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">04 // MILESTONES & COMMUNITY</span>
+          <h2 class="section-title">Experience & Builder Journey</h2>
+        </div>
+
+        <div class="timeline">
+          <article class="timeline-item glass-card">
+            <div class="timeline-marker"></div>
+            <div class="timeline-meta">
+              <span class="timeline-badge">Community</span>
+              <span class="timeline-place">Koshi Province, Nepal</span>
+              <h3>Member &mdash; Koshi Tech Circle</h3>
+              <p>
+                Collaborating on web projects, sharing backend development knowledge, participating in code reviews, and
+                contributing to group builds as an active member of Koshi Tech Circle.
+              </p>
+            </div>
+          </article>
+
+          <article class="timeline-item glass-card">
+            <div class="timeline-marker"></div>
+            <div class="timeline-meta">
+              <span class="timeline-badge">Hackathon Build</span>
+              <span class="timeline-place">SOS Hackathon</span>
+              <h3>RapidAid &mdash; Emergency Dispatch Platform</h3>
+              <p>
+                Built a real-time emergency coordination app using FastAPI, WebSockets, and Leaflet interactive maps to
+                stream live field coordinates and incident status updates.
+              </p>
+            </div>
+          </article>
+
+          <article class="timeline-item glass-card">
+            <div class="timeline-marker"></div>
+            <div class="timeline-meta">
+              <span class="timeline-badge">Multiplayer Systems</span>
+              <span class="timeline-place">Python + JS</span>
+              <h3>Guess the Imposter &mdash; Live Party Game</h3>
+              <p>
+                Architected synchronized game rooms, role assignment, and turn loops over WebSockets backed by a 1,000+
+                word dataset with single- and double-imposter modes.
+              </p>
+            </div>
+          </article>
+
+          <article class="timeline-item glass-card">
+            <div class="timeline-marker"></div>
+            <div class="timeline-meta">
+              <span class="timeline-badge">Python Tooling</span>
+              <span class="timeline-place">github.com/Anuumeshhh/signal-reader</span>
+              <h3>Signal Reader &mdash; Python Data & Signal Processor</h3>
+              <p>
+                Built a Python-based signal reading and parsing utility focused on clean data ingestion, structured
+                processing, and reliable backend logic.
+              </p>
+            </div>
+          </article>
+
+          <article class="timeline-item glass-card">
+            <div class="timeline-marker"></div>
+            <div class="timeline-meta">
+              <span class="timeline-badge">Web Application</span>
+              <span class="timeline-place">github.com/Anuumeshhh/CallAnuu</span>
+              <h3>CallAnuu &mdash; Interactive Web Interface</h3>
+              <p>
+                Designed and shipped a responsive, interactive web interface focused on clean layout, smooth user
+                interactions, and fast browser performance.
+              </p>
+            </div>
+          </article>
+
+          <article class="timeline-item glass-card">
+            <div class="timeline-marker"></div>
+            <div class="timeline-meta">
+              <span class="timeline-badge">Academics</span>
+              <span class="timeline-place">Koshi Province, Nepal</span>
+              <h3>Class 11 PCM (Physics, Chemistry, Mathematics)</h3>
+              <p>
+                Building a strong analytical foundation in mathematics and physics while shipping full-stack software
+                projects and contributing to the developer community.
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="section border-top">
+      <div class="container">
+        <div class="contact-card glass-card">
+          <div class="contact-info">
+            <span class="section-eyebrow">05 // CONNECT</span>
+            <h2 class="section-title">Let&rsquo;s build something together.</h2>
+            <p class="contact-desc">
+              Open to internships, freelance web builds, hackathon teams, and backend development collaborations. Reach
+              out via GitHub.
+            </p>
+
+            <div class="contact-links">
+              <div class="copy-box">
+                <span class="mono">github.com/Anuumeshhh</span>
+                <button id="copy-handle-btn" type="button" class="copy-btn">Copy</button>
+              </div>
+              <a href="https://github.com/Anuumeshhh" target="_blank" rel="noopener noreferrer"
+                class="btn-primary magnetic-btn">
+                Visit GitHub &rarr;
+              </a>
+            </div>
+
+            <div class="terminal-preview" aria-label="Interactive developer terminal">
+              <div class="terminal-bar">
+                <span class="dot red"></span>
+                <span class="dot yellow"></span>
+                <span class="dot green"></span>
+                <span class="terminal-title">anumesh@itahari:~</span>
+                <div class="terminal-tabs" role="tablist" aria-label="Terminal commands">
+                  <button type="button" class="term-tab active" data-cmd="whoami">whoami</button>
+                  <button type="button" class="term-tab" data-cmd="stack">stack.json</button>
+                  <button type="button" class="term-tab" data-cmd="repos">repos</button>
+                </div>
+              </div>
+              <pre id="terminal-output" class="terminal-body"><code><span class="t-prompt">$</span> whoami
+Anumesh Adhikari (Class 11 PCM)
+Member @ Koshi Tech Circle
+
+<span class="t-prompt">$</span> status --availability
+Ready for backend & full-stack builds <span class="t-ok">[OK]</span></code></pre>
+            </div>
+
+            <!-- CallAnuu Portal -->
+            <div id="callanuu-portal" class="callanuu-portal glass-card" aria-label="CallAnuu messaging portal">
+              <div class="callanuu-header">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                </svg>
+                <span>CallAnuu Portal</span>
+                <span class="mono-badge">ntfy.sh</span>
+              </div>
+              <div class="callanuu-body">
+                <label for="call-input" class="sr-only">Message for Anumesh</label>
+                <input type="text" id="call-input" class="call-input" placeholder="Type a message for Anumesh..." autocomplete="off" />
+                <button type="button" class="call-submit btn-primary magnetic-btn" aria-label="Send message">
+                  Send
+                </button>
+              </div>
+              <p class="call-response" aria-live="polite"></p>
+              <p class="callanuu-hint mono">Messages delivered via ntfy.sh — real-time, no account needed.</p>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Anumesh Adhikari &middot; Itahari, Koshi Province, Nepal</p>
+      <div class="footer-links">
+        <a href="https://github.com/Anuumeshhh" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="#projects">Projects</a>
+        <a href="#skills">Stack</a>
+        <a href="#hero">Back to top &uarr;</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Project Detail Modal -->
+  <div id="project-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-panel glass-card">
+      <div class="modal-head">
+        <div>
+          <span id="modal-category" class="mono-badge"></span>
+          <h3 id="modal-title" class="modal-title"></h3>
+        </div>
+        <button id="close-modal-btn" type="button" class="icon-btn" aria-label="Close project modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <p id="modal-summary" class="modal-summary"></p>
+
+      <div class="modal-section">
+        <h4 class="modal-label">Key Technical Highlights</h4>
+        <ul id="modal-highlights" class="modal-highlights"></ul>
+      </div>
+
+      <div class="modal-foot">
+        <div id="modal-tags" class="tag-list"></div>
+        <div class="modal-actions">
+          <a id="modal-github-link" href="#" target="_blank" rel="noopener noreferrer"
+            class="btn-outline-sm hidden">GitHub Repo &rarr;</a>
+          <button id="modal-done-btn" type="button" class="btn-primary btn-sm">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="js/icons.js"></script>
+  <script defer src="js/data.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+
+</html>
