@@ -203,6 +203,45 @@ window.PortfolioData = {
     }
   ],
 
+  DOORS: [
+    {
+      id: 'web',
+      num: 'DOOR 01',
+      label: 'WEB & REALTIME',
+      title: 'Web Apps & Live Sync',
+      summary: 'Full-stack browser systems built with clean REST contracts, WebSocket rooms, and responsive interactive UIs.',
+      items: ['RapidAid Dispatch', 'CallAnuu Portal', 'Leaflet Live Maps'],
+      tags: ['Python', 'WebSockets', 'JavaScript', 'HTML5 / CSS3']
+    },
+    {
+      id: 'bots',
+      num: 'DOOR 02',
+      label: 'BOTS & GAMES',
+      title: 'Multiplayer & Bot Engines',
+      summary: 'Room-synchronized party games, turn-based word loops, and automated notification relays built for live players.',
+      items: ['Guess the Imposter', '1,000+ Word Engine', 'ntfy.sh Relay'],
+      tags: ['WebSockets', 'Node.js', 'Game State Sync', 'Automation']
+    },
+    {
+      id: 'data',
+      num: 'DOOR 03',
+      label: 'PYTHON & DATA',
+      title: 'Data Pipelines & ML',
+      summary: 'Modular Python utilities for structured signal parsing, payload validation, and machine learning experimentation.',
+      items: ['Signal Reader', 'JSON Data Pipelines', 'TensorFlow Studies'],
+      tags: ['Python', 'Pydantic', 'SQLAlchemy', 'TensorFlow']
+    },
+    {
+      id: 'awards',
+      num: 'DOOR 04',
+      label: 'ACHIEVEMENTS',
+      title: 'Hackathons & Chess',
+      summary: 'Competition-tested prototyping under time pressure alongside competitive chess strategy and problem solving.',
+      items: ['SOS Hackathon Winner', 'RapidAid Prototype', 'Competitive Chess'],
+      tags: ['01× Hackathon Won', 'Rapid Prototyping', 'Chess']
+    }
+  ],
+
   TERMINAL_COMMANDS: {
     whoami: `<span class="t-prompt">$</span> whoami
 Anumesh Adhikari (Class 11 PCM)

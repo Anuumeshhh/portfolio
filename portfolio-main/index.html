@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#151A2C" />
+  <meta name="theme-color" content="#F5F7FA" />
   <title>Anumesh Adhikari — Portfolio</title>
   <meta name="description"
     content="Portfolio of Anumesh Adhikari (@Anuumeshhh) — Computer Science student, chess enthusiast, and web & bot developer." />
@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Pixelify+Sans:wght@500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
@@ -74,14 +74,54 @@
       </div>
     </header>
 
+    <!-- Hanging Braided Theme Pull Cord (Light / Dark Switch) -->
+    <div id="theme-pull-cord" class="pull-cord-wrap" aria-label="Theme Pull Cord">
+      <div class="pull-cord-mount" aria-hidden="true">
+        <div class="pull-cord-bracket"></div>
+      </div>
+      <svg width="96" height="200" viewBox="0 0 96 200" class="overflow-visible" aria-hidden="true">
+        <defs>
+          <linearGradient id="ropeCoreGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#C9A24A"></stop>
+            <stop offset="50%" stop-color="#8C7350"></stop>
+            <stop offset="100%" stop-color="#5B472D"></stop>
+          </linearGradient>
+        </defs>
+        <path id="pull-cord-shadow" d="M 50.5 0 Q 50.5 44 50.5 87" fill="none" stroke="rgba(0,0,0,0.24)"
+          stroke-width="7" stroke-linecap="round" />
+        <path id="pull-cord-rope" d="M 48 0 Q 48 44 48 87" fill="none" stroke="url(#ropeCoreGrad)"
+          stroke-width="5.5" stroke-linecap="round" />
+        <path id="pull-cord-highlight" d="M 46.6 0 Q 46.6 44 46.6 87" fill="none" stroke="rgba(255,250,240,0.4)"
+          stroke-width="1" stroke-linecap="round" />
+      </svg>
+      <div id="pull-cord-knob-wrap" class="pull-cord-knob-wrap">
+        <button id="pull-cord-btn" type="button" role="switch" aria-checked="true"
+          aria-label="Pull or click to switch theme" class="pull-cord-btn">
+          <span class="pull-cord-collar" aria-hidden="true"></span>
+          <span class="pull-cord-weight">
+            <svg id="cord-icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <svg id="cord-icon-moon" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </span>
+        </button>
+        <div id="pull-cord-tip" class="pull-cord-tip" aria-hidden="true">Pull &bull; Light</div>
+      </div>
+    </div>
+
     <!-- Desktop Fixed Vertical Trail & Scroll-Driven Nepali Cycle -->
     <aside class="trail-aside" aria-label="Journey Progress Trail">
       <div class="trail-track-wrap">
         <svg id="trail-svg" class="trail-svg" viewBox="0 0 120 700" preserveAspectRatio="none">
-          <path d="M 60 20 Q 35 130 60 240 T 60 460 Q 85 570 60 680" fill="none" stroke="#222B48" stroke-width="34"
+          <path d="M 60 20 Q 38 130 60 240 T 60 460 T 60 680" fill="none" stroke="var(--bg-bone)" stroke-width="32"
             stroke-linecap="round" />
-          <path id="trail-center-path" d="M 60 20 Q 35 130 60 240 T 60 460 Q 85 570 60 680" fill="none" stroke="#C9A24A"
-            stroke-width="2.5" stroke-dasharray="6 5" stroke-linecap="round" />
+          <path id="trail-center-path" d="M 60 20 Q 38 130 60 240 T 60 460 T 60 680" fill="none" stroke="var(--gold)"
+            stroke-width="2.2" stroke-dasharray="6 5" stroke-linecap="round" />
           <g id="trail-nodes-group"></g>
         </svg>
 
@@ -188,13 +228,12 @@
            ================================================================ -->
       <section id="arrival" class="mile-section hero-mile">
         <div class="backdrop-diorama" aria-hidden="true">
+          <!-- Minimal Ridge Contour Lines -->
           <svg viewBox="0 0 1200 600" preserveAspectRatio="none" style="opacity: 0.45;">
-            <circle cx="930" cy="160" r="115" stroke="#C9A24A" stroke-width="1.2" stroke-dasharray="4 6" fill="none"
-              opacity="0.3" />
-            <path d="M 0 430 L 210 310 L 390 385 L 620 245 L 850 355 L 1060 260 L 1200 325" fill="none"
-              stroke="rgba(201, 162, 74, 0.25)" stroke-width="1.5" />
-            <path d="M 0 490 Q 340 410 660 475 T 1200 450" fill="none" stroke="rgba(127, 180, 130, 0.22)"
-              stroke-width="1.2" stroke-dasharray="4 6" />
+            <path d="M 0 430 L 180 285 L 360 365 L 590 215 L 820 340 L 1030 235 L 1200 315" fill="none"
+              stroke="var(--edge-rule)" stroke-width="1.2" />
+            <path d="M 0 495 Q 320 420 650 475 T 1200 455" fill="none" stroke="var(--edge-hair)"
+              stroke-width="1" stroke-dasharray="4 6" />
           </svg>
         </div>
 
@@ -204,7 +243,7 @@
           <span class="mile-eyebrow-label">Stop 00 // Itahari Basecamp</span>
         </div>
 
-        <div class="mile-content" style="max-width: 48rem;">
+        <div class="mile-content hero-intro">
           <h1 class="hero-headline">
             Anumesh Adhikari<br />
             <span class="headline-accent">Code In Motion.</span>
@@ -213,9 +252,9 @@
           <p class="role-meta-line">
             <span>Computer Science Student</span>
             <span class="meta-dot">&bull;</span>
-            <span>Chess Enthusiast</span>
-            <span class="meta-dot">&bull;</span>
             <span>Web &amp; Bot Developer</span>
+            <span class="meta-dot">&bull;</span>
+            <span>Chess Enthusiast</span>
           </p>
 
           <p class="lead-copy">
@@ -224,48 +263,45 @@
           </p>
         </div>
 
+        <!-- Revised stats grid: vertical stack, no mount-card wrapper, direct styling -->
         <div class="mile-content summary-stats-card">
-          <div class="mount-card card-reveal">
-            <div class="card-body">
-              <div class="stats-grid">
-                <div class="stat-item">
-                  <div class="stat-value-row">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C9A24A" stroke-width="2"
-                      aria-hidden="true">
-                      <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
-                    </svg>
-                    <span class="stat-value">04+</span>
-                  </div>
-                  <span class="stat-label">Shipped Builds</span>
-                </div>
-
-                <div class="stat-item">
-                  <div class="stat-value-row">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FB482" stroke-width="2"
-                      aria-hidden="true">
-                      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                      <circle cx="9" cy="7" r="4"></circle>
-                      <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                      <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                    </svg>
-                    <span class="stat-value">1K+</span>
-                  </div>
-                  <span class="stat-label">Word Game Engine</span>
-                </div>
-
-                <div class="stat-item">
-                  <div class="stat-value-row">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E8956A" stroke-width="2"
-                      aria-hidden="true">
-                      <polygon
-                        points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
-                      </polygon>
-                    </svg>
-                    <span class="stat-value">01&times;</span>
-                  </div>
-                  <span class="stat-label">Hackathon Won</span>
-                </div>
+          <div class="stats-grid">
+            <div class="stat-item">
+              <div class="stat-value-row">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C9A24A" stroke-width="2"
+                  aria-hidden="true">
+                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                </svg>
+                <span class="stat-value">04+</span>
               </div>
+              <span class="stat-label">Shipped Builds</span>
+            </div>
+
+            <div class="stat-item">
+              <div class="stat-value-row">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FB482" stroke-width="2"
+                  aria-hidden="true">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="9" cy="7" r="4"></circle>
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+                <span class="stat-value">6+</span>
+              </div>
+              <span class="stat-label">Certifications</span>
+            </div>
+
+            <div class="stat-item">
+              <div class="stat-value-row">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E8956A" stroke-width="2"
+                  aria-hidden="true">
+                  <polygon
+                    points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
+                  </polygon>
+                </svg>
+                <span class="stat-value">01×</span>
+              </div>
+              <span class="stat-label">Hackathon Won</span>
             </div>
           </div>
         </div>
@@ -286,7 +322,7 @@
            STOP 01 // THE DEV RIG (ABOUT & TECH STACK)
            ================================================================ -->
       <section id="workshop" class="mile-section">
-        <div class="brass-lintel" aria-hidden="true"></div>
+        <div class="section-rule" aria-hidden="true"></div>
 
         <div class="mile-eyebrow-row">
           <div class="plaque-badge plaque-sm brass" role="button" tabindex="0" title="Stop 01"
@@ -311,14 +347,19 @@
           </p>
         </div>
 
+        <!-- Step Behind the Doors -->
+        <div class="mile-content" style="margin-bottom: 1.75rem;">
+          <p class="font-mono" style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-muted); margin: 0 0 0.65rem;">
+            Step Behind the Doors &mdash; Select any room to open
+          </p>
+          <div id="doors-grid" class="doors-grid"></div>
+          <div id="door-room-panel" class="door-room-panel"></div>
+        </div>
+
         <div class="mile-content grid-3">
-          <article class="mount-card interactive card-reveal">
-            <div class="card-seal-slot">
-              <div class="plaque-badge plaque-sm sage" role="button" tabindex="0" title="Python Ecosystem"
-                aria-label="Python Ecosystem Plaque">PY</div>
-            </div>
+          <article class="mount-card interactive">
             <div class="card-body">
-              <h3 class="subsystem-title" style="padding-right: 2.5rem;">Python Ecosystem</h3>
+              <h3 class="subsystem-title">Python Ecosystem</h3>
               <p class="muted-copy" style="margin-bottom: 1rem;">
                 Async APIs, typed schemas, ORM pipelines, and machine learning experiments.
               </p>
@@ -334,13 +375,9 @@
             </div>
           </article>
 
-          <article class="mount-card interactive card-reveal">
-            <div class="card-seal-slot">
-              <div class="plaque-badge plaque-sm clay" role="button" tabindex="0" title="Backend Services"
-                aria-label="Backend Services Plaque">API</div>
-            </div>
+          <article class="mount-card interactive">
             <div class="card-body">
-              <h3 class="subsystem-title" style="padding-right: 2.5rem;">Backend &amp; Realtime</h3>
+              <h3 class="subsystem-title">Backend &amp; Realtime</h3>
               <p class="muted-copy" style="margin-bottom: 1rem;">
                 Multi-client WebSocket state rooms, cross-origin architecture, and structured data stores.
               </p>
@@ -355,13 +392,9 @@
             </div>
           </article>
 
-          <article class="mount-card interactive card-reveal">
-            <div class="card-seal-slot">
-              <div class="plaque-badge plaque-sm brass" role="button" tabindex="0" title="UI and Cloud"
-                aria-label="UI and Cloud Plaque">UI</div>
-            </div>
+          <article class="mount-card interactive">
             <div class="card-body">
-              <h3 class="subsystem-title" style="padding-right: 2.5rem;">Frontend &amp; Cloud</h3>
+              <h3 class="subsystem-title">Frontend &amp; Cloud</h3>
               <p class="muted-copy" style="margin-bottom: 1rem;">
                 Responsive browser interfaces, live Leaflet maps, and versioned cloud deployments.
               </p>
@@ -384,7 +417,7 @@
            STOP 02 // RAPIDAID HUB (FLAGSHIP BUILD)
            ================================================================ -->
       <section id="rapidaid" class="mile-section">
-        <div class="brass-lintel" aria-hidden="true"></div>
+        <div class="section-rule" aria-hidden="true"></div>
 
         <div class="mile-eyebrow-row">
           <div class="plaque-badge plaque-sm sage" role="button" tabindex="0" title="Stop 02"
@@ -495,7 +528,7 @@
            STOP 03 // GAME LOBBY (GUESS THE IMPOSTER)
            ================================================================ -->
       <section id="imposter" class="mile-section">
-        <div class="brass-lintel" aria-hidden="true"></div>
+        <div class="section-rule" aria-hidden="true"></div>
 
         <div class="mile-eyebrow-row">
           <div class="plaque-badge plaque-sm clay" role="button" tabindex="0" title="Stop 03"
@@ -557,7 +590,7 @@
            STOP 04 // CHECKPOINT LOG (MILESTONES)
            ================================================================ -->
       <section id="milestones" class="mile-section">
-        <div class="brass-lintel" aria-hidden="true"></div>
+        <div class="section-rule" aria-hidden="true"></div>
 
         <div class="mile-eyebrow-row">
           <div class="plaque-badge plaque-sm indigo" role="button" tabindex="0" title="Stop 04"
@@ -596,7 +629,7 @@
            STOP 05 // CODE VAULT (ALL PROJECTS)
            ================================================================ -->
       <section id="archive" class="mile-section">
-        <div class="brass-lintel" aria-hidden="true"></div>
+        <div class="section-rule" aria-hidden="true"></div>
 
         <div class="mile-eyebrow-row">
           <div class="plaque-badge plaque-sm brass" role="button" tabindex="0" title="Stop 05"
@@ -629,7 +662,7 @@
            STOP 06 // SIGNAL POST (CONTACT)
            ================================================================ -->
       <section id="transmission" class="mile-section">
-        <div class="brass-lintel" aria-hidden="true"></div>
+        <div class="section-rule" aria-hidden="true"></div>
 
         <div class="mile-eyebrow-row">
           <div class="plaque-badge plaque-sm brass" role="button" tabindex="0" title="Stop 06"
@@ -839,16 +872,31 @@
         </div>
 
         <!-- Footer -->
-        <div class="brass-lintel" aria-hidden="true" style="margin-bottom: 1.25rem;"></div>
+        <div class="section-rule" aria-hidden="true" style="margin-bottom: 1.25rem;"></div>
         <footer class="site-footer">
           <div style="display: flex; align-items: center; gap: 0.6rem;">
-            <span style="width: 8px; height: 8px; border-radius: 9999px; background: var(--sage);"></span>
+            <span style="width: 8px; height: 8px; border-radius: 9999px; background: var(--moss);"></span>
             <span>Built with care in Itahari, नेपाल</span>
+            <button id="secret-rune-btn" type="button" class="font-mono"
+              style="color: var(--gold-soft); font-size: 12px; padding: 0 4px;"
+              title="Try typing 'boy', 'deadeye', or 'lenny' — or click me"
+              aria-label="Trigger secret lore easter egg">ᛟ</button>
           </div>
-          <div>&copy; 2026 Anumesh Adhikari (@Anuumeshhh).</div>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem;">
+            <span>Design inspo: <a href="https://hriddha.vercel.app/" target="_blank" rel="noopener noreferrer"
+                style="color: var(--gold-soft); text-decoration: underline; text-underline-offset: 3px;">hriddha.vercel.app</a></span>
+            <span>&middot;</span>
+            <span>&copy; 2026 Anumesh Adhikari (@Anuumeshhh).</span>
+          </div>
         </footer>
       </section>
     </main>
+
+    <!-- Subtle GoW / RDR2 Easter Egg Toast -->
+    <div id="easter-toast" class="easter-toast" role="status" aria-live="polite">
+      <div id="easter-toast-kicker" class="easter-toast-kicker"></div>
+      <div id="easter-toast-msg"></div>
+    </div>
 
     <!-- Route Map / Trail Log Slide-Over Drawer -->
     <div id="route-drawer" class="drawer-backdrop" role="dialog" aria-modal="true"

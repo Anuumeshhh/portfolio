@@ -7,6 +7,7 @@
   const WAYPOINTS = DATA.WAYPOINTS || [];
   const PROJECTS = DATA.PROJECTS || [];
   const MILESTONES = DATA.MILESTONES || [];
+  const DOORS = DATA.DOORS || [];
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -23,7 +24,7 @@
     return ACCENT_MAP[key] || 'brass';
   }
 
-  // ── UI Synth Sound Effects (Web Audio API) ──────────────────────────────
+  // ── RDR2-Inspired Web Audio Synthesizer ─────────────────────────────────
   const SynthFX = (() => {
     let ctx = null;
     let muted = localStorage.getItem('anumesh_ui_sound') !== 'unmuted';
@@ -39,48 +40,158 @@
       return ctx;
     }
 
-    function playTick(vol = 0.06) {
+    // Crisp mechanical revolver hammer / spur click + leather thump
+    function playRevolverClick(vol = 0.08, timeOffset = 0) {
       if (muted) return;
       const ac = getCtx();
       if (!ac) return;
       try {
-        const now = ac.currentTime;
-        const osc = ac.createOscillator();
-        const gain = ac.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(580, now);
-        osc.frequency.exponentialRampToValueAtTime(320, now + 0.055);
-        gain.gain.setValueAtTime(vol, now);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
-        osc.connect(gain);
-        gain.connect(ac.destination);
-        osc.start(now);
-        osc.stop(now + 0.06);
+        const now = ac.currentTime + timeOffset;
+
+        // Sharp steel hammer latch click
+        const snap = ac.createOscillator();
+        const snapFilter = ac.createBiquadFilter();
+        const snapGain = ac.createGain();
+        snap.type = 'square';
+        snap.frequency.setValueAtTime(2400, now);
+        snap.frequency.exponentialRampToValueAtTime(680, now + 0.022);
+        snapFilter.type = 'bandpass';
+        snapFilter.frequency.setValueAtTime(1800, now);
+        snapFilter.Q.setValueAtTime(2.5, now);
+        snapGain.gain.setValueAtTime(vol * 0.55, now);
+        snapGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.025);
+        snap.connect(snapFilter);
+        snapFilter.connect(snapGain);
+        snapGain.connect(ac.destination);
+        snap.start(now);
+        snap.stop(now + 0.025);
+
+        // Soft leather / wood grip body
+        const body = ac.createOscillator();
+        const bodyGain = ac.createGain();
+        body.type = 'sine';
+        body.frequency.setValueAtTime(145, now);
+        body.frequency.exponentialRampToValueAtTime(52, now + 0.055);
+        bodyGain.gain.setValueAtTime(vol * 0.9, now);
+        bodyGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
+        body.connect(bodyGain);
+        bodyGain.connect(ac.destination);
+        body.start(now);
+        body.stop(now + 0.06);
       } catch {
         // Ignore audio errors
       }
     }
 
-    function playBell(vol = 0.06) {
+    // Warm RDR2 Honor / Journal acoustic pluck chime (A major western resolve)
+    function playHonorChime(vol = 0.08) {
       if (muted) return;
       const ac = getCtx();
       if (!ac) return;
       try {
         const now = ac.currentTime;
-        [1760, 2200].forEach((freq, idx) => {
+        const filter = ac.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(1400, now);
+        filter.connect(ac.destination);
+
+        [220, 277.18, 329.63, 440].forEach((freq, idx) => {
           const osc = ac.createOscillator();
           const gain = ac.createGain();
-          const start = now + idx * 0.075;
+          const start = now + idx * 0.055;
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.linearRampToValueAtTime(vol * (0.75 - idx * 0.1), start + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.55);
+          osc.connect(gain);
+          gain.connect(filter);
+          osc.start(start);
+          osc.stop(start + 0.55);
+        });
+      } catch {
+        // Ignore audio errors
+      }
+    }
+
+    // Dead Eye activation: deep pulse thud + revolver cylinder spin clicks
+    function playDeadEye(vol = 0.1) {
+      if (muted) return;
+      const ac = getCtx();
+      if (!ac) return;
+      try {
+        const now = ac.currentTime;
+
+        const pulse = ac.createOscillator();
+        const pulseGain = ac.createGain();
+        pulse.type = 'sine';
+        pulse.frequency.setValueAtTime(92, now);
+        pulse.frequency.exponentialRampToValueAtTime(34, now + 0.35);
+        pulseGain.gain.setValueAtTime(vol * 1.3, now);
+        pulseGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.38);
+        pulse.connect(pulseGain);
+        pulseGain.connect(ac.destination);
+        pulse.start(now);
+        pulse.stop(now + 0.38);
+
+        // Rapid cylinder notches
+        [0.04, 0.09, 0.145].forEach((offset) => playRevolverClick(vol * 0.75, offset));
+      } catch {
+        // Ignore audio errors
+      }
+    }
+
+    // Leviathan Frost cue (for GoW 'boy' Easter egg)
+    function playLeviathanFrost(vol = 0.09) {
+      if (muted) return;
+      const ac = getCtx();
+      if (!ac) return;
+      try {
+        const now = ac.currentTime;
+        playRevolverClick(vol);
+        [293.66, 440, 659.25].forEach((freq, idx) => {
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          const start = now + idx * 0.04;
           osc.type = 'sine';
           osc.frequency.setValueAtTime(freq, start);
           gain.gain.setValueAtTime(0.001, start);
-          gain.gain.linearRampToValueAtTime(vol, start + 0.01);
-          gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.28);
+          gain.gain.linearRampToValueAtTime(vol * 0.45, start + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.45);
           osc.connect(gain);
           gain.connect(ac.destination);
           osc.start(start);
-          osc.stop(start + 0.28);
+          osc.stop(start + 0.45);
         });
+      } catch {
+        // Ignore audio errors
+      }
+    }
+
+    // Wooden door latch + hinge swing (for Step Behind the Doors)
+    function playDoorSwing(vol = 0.08) {
+      if (muted) return;
+      const ac = getCtx();
+      if (!ac) return;
+      try {
+        playRevolverClick(vol * 0.9, 0);
+        const now = ac.currentTime;
+        const creak = ac.createOscillator();
+        const creakFilter = ac.createBiquadFilter();
+        const creakGain = ac.createGain();
+        creak.type = 'sawtooth';
+        creak.frequency.setValueAtTime(115, now + 0.03);
+        creak.frequency.exponentialRampToValueAtTime(168, now + 0.22);
+        creakFilter.type = 'lowpass';
+        creakFilter.frequency.setValueAtTime(420, now + 0.03);
+        creakGain.gain.setValueAtTime(0.001, now + 0.03);
+        creakGain.gain.linearRampToValueAtTime(vol * 0.4, now + 0.08);
+        creakGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
+        creak.connect(creakFilter);
+        creakFilter.connect(creakGain);
+        creakGain.connect(ac.destination);
+        creak.start(now + 0.03);
+        creak.stop(now + 0.25);
       } catch {
         // Ignore audio errors
       }
@@ -91,11 +202,14 @@
       toggle() {
         muted = !muted;
         localStorage.setItem('anumesh_ui_sound', muted ? 'muted' : 'unmuted');
-        if (!muted) playBell(0.06);
+        if (!muted) playHonorChime(0.08);
         return muted;
       },
-      tick: playTick,
-      bell: playBell
+      tick: playRevolverClick,
+      bell: playHonorChime,
+      deadeye: playDeadEye,
+      frost: playLeviathanFrost,
+      door: playDoorSwing
     };
   })();
 
@@ -163,13 +277,28 @@
 
   function renderTrailNodes(activeIdx) {
     const group = $('#trail-nodes-group');
+    const trailPath = $('#trail-center-path');
     if (!group) return;
     const svgNS = 'http://www.w3.org/2000/svg';
     group.innerHTML = '';
 
+    let totalLen = 0;
+    try {
+      if (trailPath) totalLen = trailPath.getTotalLength();
+    } catch {
+      totalLen = 0;
+    }
+
     WAYPOINTS.forEach((wp, idx) => {
-      const cy = 30 + idx * 105;
-      const cx = idx % 2 === 1 ? 46 : 60;
+      let cx = 60;
+      let cy = 30 + idx * 105;
+      if (trailPath && totalLen > 0) {
+        const frac = WAYPOINTS.length > 1 ? idx / (WAYPOINTS.length - 1) : 0;
+        const dist = totalLen * (0.015 + frac * 0.955);
+        const pt = trailPath.getPointAtLength(dist);
+        cx = pt.x;
+        cy = pt.y;
+      }
       const isActive = idx === activeIdx;
 
       const g = document.createElementNS(svgNS, 'g');
@@ -179,27 +308,28 @@
       g.setAttribute('aria-label', `${wp.mile}: ${wp.title}`);
 
       const outer = document.createElementNS(svgNS, 'circle');
-      outer.setAttribute('cx', String(cx));
-      outer.setAttribute('cy', String(cy));
+      outer.setAttribute('cx', cx.toFixed(1));
+      outer.setAttribute('cy', cy.toFixed(1));
       outer.setAttribute('r', isActive ? '12' : '9');
-      outer.setAttribute('fill', isActive ? '#C9A24A' : '#1E2640');
-      outer.setAttribute('stroke', isActive ? '#ECD290' : '#46507A');
+      outer.setAttribute('fill', isActive ? 'var(--ember)' : 'var(--bg-card)');
+      outer.setAttribute('stroke', isActive ? 'var(--gold)' : 'var(--edge-rule)');
       outer.setAttribute('stroke-width', isActive ? '2' : '1.5');
 
       const inner = document.createElementNS(svgNS, 'circle');
-      inner.setAttribute('cx', String(cx));
-      inner.setAttribute('cy', String(cy));
-      inner.setAttribute('r', isActive ? '5' : '3.5');
-      inner.setAttribute('fill', isActive ? '#151A2C' : '#C9A24A');
+      inner.setAttribute('cx', cx.toFixed(1));
+      inner.setAttribute('cy', cy.toFixed(1));
+      inner.setAttribute('r', isActive ? '4.5' : '3.2');
+      inner.setAttribute('fill', isActive ? '#FFFFFF' : 'var(--gold)');
 
+      const labelLeft = cx < 60;
       const txt = document.createElementNS(svgNS, 'text');
-      txt.setAttribute('x', String(cx + (idx % 2 === 1 ? -18 : 18)));
-      txt.setAttribute('y', String(cy + 4));
-      txt.setAttribute('fill', isActive ? '#F5EFE0' : '#8B877A');
+      txt.setAttribute('x', (cx + (labelLeft ? -18 : 18)).toFixed(1));
+      txt.setAttribute('y', (cy + 4).toFixed(1));
+      txt.setAttribute('fill', isActive ? 'var(--ink-primary)' : 'var(--ink-muted)');
       txt.setAttribute('font-size', '10');
       txt.setAttribute('font-family', "'JetBrains Mono', monospace");
       txt.setAttribute('font-weight', isActive ? '700' : '500');
-      txt.setAttribute('text-anchor', idx % 2 === 1 ? 'end' : 'start');
+      txt.setAttribute('text-anchor', labelLeft ? 'end' : 'start');
       txt.textContent = `0${idx}`;
 
       const activate = () => {
@@ -693,16 +823,254 @@
     });
   }
 
+  // ── Theme Pull Cord (Drag Down OR Click to Toggle Dark/Light) ───────────
+  function initPullCord() {
+    const btn = $('#pull-cord-btn');
+    const knobWrap = $('#pull-cord-knob-wrap');
+    const rope = $('#pull-cord-rope');
+    const shadow = $('#pull-cord-shadow');
+    const highlight = $('#pull-cord-highlight');
+    const tip = $('#pull-cord-tip');
+    const sunIcon = $('#cord-icon-sun');
+    const moonIcon = $('#cord-icon-moon');
+    const metaTheme = $('meta[name="theme-color"]');
+    if (!btn || !knobWrap) return;
+
+    const saved = localStorage.getItem('anumesh_theme_v2') || 'light';
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('anumesh_theme_v2', theme);
+      const isDark = theme === 'dark';
+      btn.setAttribute('aria-checked', String(isDark));
+      if (tip) tip.innerHTML = isDark ? 'Pull &bull; Light' : 'Pull &bull; Dark';
+      if (sunIcon) sunIcon.classList.toggle('hidden', !isDark);
+      if (moonIcon) moonIcon.classList.toggle('hidden', isDark);
+      if (metaTheme) metaTheme.setAttribute('content', isDark ? '#13151B' : '#F5F7FA');
+    }
+
+    applyTheme(saved);
+
+    function setStretch(dy) {
+      const clamped = Math.max(0, Math.min(48, dy));
+      const ropeEnd = 87 + clamped;
+      const midY = ropeEnd / 2;
+      if (rope) rope.setAttribute('d', `M 48 0 Q 48 ${midY.toFixed(1)} 48 ${ropeEnd.toFixed(1)}`);
+      if (shadow) shadow.setAttribute('d', `M 50.5 0 Q 50.5 ${midY.toFixed(1)} 50.5 ${ropeEnd.toFixed(1)}`);
+      if (highlight) highlight.setAttribute('d', `M 46.6 0 Q 46.6 ${midY.toFixed(1)} 46.6 ${ropeEnd.toFixed(1)}`);
+      knobWrap.style.transform = `translate3d(29px, ${(82 + clamped).toFixed(1)}px, 0)`;
+    }
+
+    function toggleWithBounce() {
+      const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      applyTheme(next);
+      SynthFX.tick(0.08);
+      setStretch(26);
+      setTimeout(() => setStretch(0), 170);
+    }
+
+    let startY = null;
+    let dragged = false;
+
+    btn.addEventListener('pointerdown', (e) => {
+      startY = e.clientY;
+      dragged = false;
+      btn.setPointerCapture(e.pointerId);
+    });
+
+    btn.addEventListener('pointermove', (e) => {
+      if (startY === null) return;
+      const dy = e.clientY - startY;
+      if (dy > 6) dragged = true;
+      setStretch(dy);
+    });
+
+    const release = (e) => {
+      if (startY === null) return;
+      const dy = e.clientY - startY;
+      startY = null;
+      setStretch(0);
+      if (dy >= 24) {
+        toggleWithBounce();
+      } else if (!dragged) {
+        toggleWithBounce();
+      }
+    };
+
+    btn.addEventListener('pointerup', release);
+    btn.addEventListener('pointercancel', () => {
+      startY = null;
+      setStretch(0);
+    });
+  }
+
+  // ── Interactive 3D Hinged Doors ("Step Behind the Doors") ──────────────
+  function initDoors() {
+    const grid = $('#doors-grid');
+    const panel = $('#door-room-panel');
+    if (!grid || !panel || !DOORS.length) return;
+
+    let openIdx = 0;
+
+    // Render 4 persistent 3D door frames once so CSS transitions swing smoothly
+    grid.innerHTML = DOORS.map((d, idx) => `
+      <button type="button" class="door-frame ${idx === openIdx ? 'is-open' : ''}" data-door-idx="${idx}"
+        aria-expanded="${idx === openIdx ? 'true' : 'false'}">
+        <div class="door-interior" aria-hidden="true">
+          <div>
+            <div class="door-kicker">${escapeHtml(d.num)} // ${escapeHtml(d.label)}</div>
+            <div class="door-name">${escapeHtml(d.title)}</div>
+          </div>
+          <div class="door-interior-tag">Room Open &darr;</div>
+        </div>
+        <div class="door-leaf">
+          <div class="door-molding" aria-hidden="true"></div>
+          <div class="door-knob" aria-hidden="true"></div>
+          <div>
+            <div class="door-kicker">${escapeHtml(d.num)} // ${escapeHtml(d.label)}</div>
+            <div class="door-name">${escapeHtml(d.title)}</div>
+          </div>
+          <div class="door-action">Step inside &rarr;</div>
+        </div>
+      </button>
+    `).join('');
+
+    function renderPanel(animate = false) {
+      const active = DOORS[openIdx];
+      $$('.door-frame', grid).forEach((btn, idx) => {
+        const isOpen = idx === openIdx;
+        btn.classList.toggle('is-open', isOpen);
+        btn.setAttribute('aria-expanded', String(isOpen));
+      });
+
+      if (animate) {
+        panel.classList.remove('entering');
+        void panel.offsetWidth;
+        panel.classList.add('entering');
+      }
+
+      panel.innerHTML = `
+        <div style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 1rem;">
+          <div style="flex: 1; min-width: 240px;">
+            <span class="font-mono" style="font-size: 11px; color: var(--gold-soft); text-transform: uppercase; letter-spacing: 0.08em;">
+              ${escapeHtml(active.num)} // ${escapeHtml(active.label)}
+            </span>
+            <h3 style="font-size: 1.3rem; margin: 0.15rem 0 0.4rem;">${escapeHtml(active.title)}</h3>
+            <p class="muted-copy" style="margin-bottom: 0.75rem;">${escapeHtml(active.summary)}</p>
+            <div class="badge-row" style="margin-bottom: 0;">
+              ${active.tags.map((t) => `<span class="tech-tag brass">${escapeHtml(t)}</span>`).join('')}
+            </div>
+          </div>
+          <div style="min-width: 190px;">
+            <span class="font-mono" style="font-size: 10px; text-transform: uppercase; color: var(--ink-muted); display: block; margin-bottom: 0.4rem;">
+              Inside This Room
+            </span>
+            <ul style="margin: 0; padding-left: 1.1rem; font-size: 0.85rem; color: var(--ink-soft);">
+              ${active.items.map((it) => `<li>${escapeHtml(it)}</li>`).join('')}
+            </ul>
+          </div>
+        </div>
+      `;
+    }
+
+    $$('.door-frame', grid).forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextIdx = Number(btn.dataset.doorIdx);
+        if (nextIdx === openIdx) return;
+        SynthFX.door();
+        openIdx = nextIdx;
+        renderPanel(true);
+      });
+    });
+
+    renderPanel(false);
+  }
+
+  // ── God of War & RDR2 Easter Eggs ───────────────────────────────────────
+  function initEasterEggs() {
+    const toast = $('#easter-toast');
+    const kicker = $('#easter-toast-kicker');
+    const msg = $('#easter-toast-msg');
+    const runeBtn = $('#secret-rune-btn');
+    if (!toast || !kicker || !msg) return;
+
+    const LORE = [
+      {
+        key: 'boy',
+        kicker: 'MIDGARD // KRATOS',
+        text: '"Do not be sorry. Be better." — Leviathan Frost engaged.',
+        effect: 'frost-active'
+      },
+      {
+        key: 'deadeye',
+        kicker: "ARTHUR'S JOURNAL // DEAD EYE",
+        text: '"Be loyal to what matters." — Dead Eye engaged.',
+        effect: 'deadeye-active'
+      },
+      {
+        key: 'lenny',
+        kicker: 'VALENTINE SALOON // 1899',
+        text: '"YNNEL?!! Have you seen my friend Lenny?"',
+        effect: 'deadeye-active'
+      }
+    ];
+
+    let hideTimer = null;
+    let cycleIdx = 0;
+
+    function triggerEgg(entry) {
+      if (entry.effect === 'frost-active') {
+        SynthFX.frost();
+      } else if (entry.key === 'deadeye') {
+        SynthFX.deadeye();
+      } else {
+        SynthFX.bell();
+      }
+      kicker.textContent = entry.kicker;
+      msg.textContent = entry.text;
+      toast.classList.add('show');
+      document.documentElement.classList.remove('deadeye-active', 'frost-active');
+      if (entry.effect) document.documentElement.classList.add(entry.effect);
+
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(() => {
+        toast.classList.remove('show');
+        document.documentElement.classList.remove('deadeye-active', 'frost-active');
+      }, 2800);
+    }
+
+    if (runeBtn) {
+      runeBtn.addEventListener('click', () => {
+        triggerEgg(LORE[cycleIdx % LORE.length]);
+        cycleIdx += 1;
+      });
+    }
+
+    let buffer = '';
+    document.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
+      if (e.key.length !== 1) return;
+      buffer = (buffer + e.key.toLowerCase()).slice(-10);
+      const match = LORE.find((item) => buffer.endsWith(item.key));
+      if (match) {
+        buffer = '';
+        triggerEgg(match);
+      }
+    });
+  }
+
   // ── Initialise ──────────────────────────────────────────────────────────
   document.addEventListener('DOMContentLoaded', () => {
+    initPullCord();
     initSoundToggle();
     initPlaques();
     initDrawerAndSteppers();
     initJourneyPhysics();
+    initDoors();
     initMilestonesSelector();
     initProjectsArchive();
     initProjectModal();
     initCopyEmail();
     initCallAnuuPortal();
+    initEasterEggs();
   });
 })();
